@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#20140e">
+<meta name="theme-color" content="#20140e">`n<meta name="mobile-web-app-capable" content="yes">`n<meta name="apple-mobile-web-app-capable" content="yes">`n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`n<meta name="apple-mobile-web-app-title" content="今日开张">
 <title>今日开张 · 早餐店经营</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #20140e; }
@@ -22,11 +22,25 @@
   @media (orientation: portrait) {
     #rotate { display: flex; }
   }
+  #fs {
+    position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 30; padding: 9px 16px; border-radius: 999px; border: 2px solid #3a2a22;
+    background: rgba(255,253,246,0.94); color: #4b3527; font-size: 15px; font-weight: 700;
+    font-family: inherit; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+  #fs:active { transform: scale(0.96); }
+  #fs.on { display: none; }
+  @media (hover: hover) and (pointer: fine) { #fs { display: none; } }
+  #fshint {
+    display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 40;
+    max-width: 78vw; padding: 16px 22px; border-radius: 16px; background: rgba(30,18,10,0.92);
+    color: #fff3d6; font-size: 16px; line-height: 1.5; text-align: center;
+  }
 </style>
 </head>
 <body>
   <canvas id="game" width="1280" height="720"></canvas>
-  <div id="rotate">请把手机横过来 →<br><span style="opacity:.6;font-size:14px;margin-top:12px">今日开张 · 横屏营业中</span></div>
+  <div id="rotate">请把手机横过来 →<br><span style="opacity:.6;font-size:14px;margin-top:12px">进入后点右下角「全屏」</span></div>`n  <button id="fs">⛶ 全屏</button>`n  <div id="fshint"></div>
 
   <script>
 /* src/core.js */
@@ -4366,7 +4380,7 @@
       S.flush();
     });
 
-    D.text(ctx, '横屏 · 单指操作 · 存档自动保存', 420, 660, { size: 19, color: 'rgba(255,243,214,0.72)' });
+    D.text(ctx, '横屏 · 单指操作 · 点右下角可全屏', 420, 660, { size: 19, color: 'rgba(255,243,214,0.72)' });
     D.text(ctx, 'v0.3', 1210, 690, { size: 16, color: 'rgba(255,243,214,0.45)' });
   };
 
@@ -5667,6 +5681,64 @@
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
   resize();
 
+  // 全屏：手机首次点击画布自动进入；右下角按钮可切换
+  var fsBtn = document.getElementById('fs');
+  var fsHint = document.getElementById('fshint');
+  var triedFs = false;
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement; }
+  function showFsHint(txt) {
+    if (!fsHint) return;
+    fsHint.textContent = txt;
+    fsHint.style.display = 'block';
+    clearTimeout(showFsHint._t);
+    showFsHint._t = setTimeout(function () { fsHint.style.display = 'none'; }, 4200);
+  }
+  function enterFullscreen() {
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!req) return false;
+    try {
+      var p = req.call(el);
+      var lock = function () {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            var l = screen.orientation.lock('landscape');
+            if (l && l.catch) l.catch(function () {});
+          }
+        } catch (e) {}
+      };
+      if (p && p.then) p.then(lock).catch(function () {});
+      else lock();
+      return true;
+    } catch (e) { return false; }
+  }
+  function exitFullscreen() {
+    var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (ex) { try { ex.call(document); } catch (e) {} }
+  }
+  function toggleFullscreen() {
+    if (fsElement()) { exitFullscreen(); return; }
+    if (!enterFullscreen()) {
+      showFsHint('当前浏览器不支持网页全屏：iPhone 可点「分享 → 添加到主屏幕」后从主屏幕打开；安卓可点浏览器菜单里的「全屏」');
+    }
+  }
+  function syncFs() {
+    if (fsBtn) fsBtn.classList.toggle('on', !!fsElement());
+    resize();
+  }
+  if (fsBtn) {
+    fsBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleFullscreen(); });
+  }
+  ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(function (ev) {
+    document.addEventListener(ev, function () { setTimeout(syncFs, 80); });
+  });
+  function touchDevice() { return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
+  function autoFullscreen() {
+    if (triedFs) return;
+    triedFs = true;
+    if (touchDevice() && !fsElement()) enterFullscreen();
+  }
+
   function localPoint(e) {
     var r = canvas.getBoundingClientRect();
     return {
@@ -5686,6 +5758,7 @@
     if (!downAt) return;
     var p = localPoint(e);
     if (BZ.dist(p.x, p.y, downAt.x, downAt.y) < 60) BZ.App.onDown(p.x, p.y);
+    autoFullscreen();
     downAt = null;
   });
   canvas.addEventListener('pointercancel', function () { downAt = null; });
