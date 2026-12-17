@@ -1064,6 +1064,8 @@
     baozi: { id: 'baozi', name: '牛角包', icon: 'croissant' },
     youtiao: { id: 'youtiao', name: '饼干', icon: 'biscotti' },
     ludan: { id: 'ludan', name: '草莓', icon: 'strawberry' },
+    jamBottle: { id: 'jamBottle', name: '果酱', icon: 'jamBottle' },
+    sausage: { id: 'sausage', name: '烤肠', icon: 'sausage' },
     doujiang: { id: 'doujiang', name: '卡布奇诺', icon: 'cappuccino' },
     bunRaw: { id: 'bunRaw', name: '生面包', icon: 'bunRaw' },
     pattyRaw: { id: 'pattyRaw', name: '生肉饼', icon: 'pattyRaw' },
@@ -1086,11 +1088,17 @@
   };
 
   var PRODUCTS = {
+    // 早餐店：牛角包落盘，可加小食配成套餐（最多两个：果酱/草莓二选一，饼干/烤肠二选一）；卡布奇诺直接出餐
     baozi: { id: 'baozi', name: '牛角包', price: 6, unit: '个', recipe: ['baozi'] },
-    youtiao: { id: 'youtiao', name: '饼干', price: 5, unit: '块', recipe: ['youtiao'] },
-    ludan: { id: 'ludan', name: '草莓', price: 4, unit: '颗', recipe: ['ludan'] },
+    baoziBiscotti: { id: 'baoziBiscotti', name: '牛角包+饼干套餐', price: 10, unit: '份', recipe: ['baozi', 'youtiao'] },
+    baoziLudan: { id: 'baoziLudan', name: '牛角包+草莓套餐', price: 9, unit: '份', recipe: ['baozi', 'ludan'] },
+    baoziBiscottiLudan: { id: 'baoziBiscottiLudan', name: '牛角包+饼干+草莓套餐', price: 13, unit: '份', recipe: ['baozi', 'youtiao', 'ludan'] },
+    baoziJam: { id: 'baoziJam', name: '牛角包+果酱套餐', price: 10, unit: '份', recipe: ['baozi', 'jamBottle'] },
+    baozisausage: { id: 'baozisausage', name: '牛角包+烤肠套餐', price: 11, unit: '份', recipe: ['baozi', 'sausage'] },
+    baoziJamSausage: { id: 'baoziJamSausage', name: '牛角包+果酱+烤肠套餐', price: 15, unit: '份', recipe: ['baozi', 'jamBottle', 'sausage'] },
+    baoziBiscottiJam: { id: 'baoziBiscottiJam', name: '牛角包+饼干+果酱套餐', price: 14, unit: '份', recipe: ['baozi', 'youtiao', 'jamBottle'] },
+    baoziLudanSausage: { id: 'baoziLudanSausage', name: '牛角包+草莓+烤肠套餐', price: 14, unit: '份', recipe: ['baozi', 'ludan', 'sausage'] },
     doujiang: { id: 'doujiang', name: '卡布奇诺', price: 5, unit: '杯', recipe: ['doujiang'] },
-    taocan: { id: 'taocan', name: '牛角包卡布奇诺套餐', price: 11, unit: '份', recipe: ['baozi', 'doujiang'] },
     burger: { id: 'burger', name: '汉堡', price: 18, unit: '个', recipe: ['bun', 'patty', 'lettuce', 'sauce'] },
     fries: { id: 'fries', name: '薯条', price: 9, unit: '份', recipe: ['fries'] },
     cola: { id: 'cola', name: '可乐', price: 7, unit: '杯', recipe: ['cola'] },
@@ -1106,23 +1114,45 @@
       desc: '巷口的小推车支起了意式早餐铺——牛角包、卡布奇诺和清晨的第一缕阳光。',
       theme: 'it',
       needStars: 0,
+      baseComp: 'baozi',
       stations: [
         { kind: 'oven', comp: 'baozi', count: 3, cook: 5.0 }
       ],
       shelf: [
-        { comp: 'baoziRaw', stationKind: 'oven', produces: 'baozi' },
-        { comp: 'youtiao' },
-        { comp: 'ludan' },
-        { comp: 'doujiang', cooldown: 5 }
+        { comp: 'baoziRaw', stationKind: 'oven', produces: 'baozi', hint: '点击上灶' },
+        { comp: 'youtiao', fromDay: 2, hint: '点击加料' },
+        { comp: 'ludan', fromDay: 3, hint: '点击加料' },
+        { comp: 'jamBottle', fromDay: 4, hint: '点击加料' },
+        { comp: 'sausage', fromDay: 4, hint: '点击加料' },
+        { comp: 'doujiang', cooldown: 5, hint: '点击出餐' }
       ],
       days: [
-        { duration: 100, count: 9, gap: [8.0, 10.0], patience: [36, 44], menu: ['taocan'], maxItems: 1, two: 0, three: 0, stars: [6, 8, 9], seed: 1201 },
-        { duration: 110, count: 14, gap: [6.2, 7.6], patience: [28, 34], menu: ['taocan', 'youtiao'], weights: { taocan: 3, youtiao: 1 }, maxItems: 2, two: 0.35, three: 0, stars: [10, 12, 14], seed: 1202 },
-        { duration: 120, count: 20, gap: [5.2, 6.4], patience: [20, 28], menu: ['taocan', 'youtiao', 'ludan'], weights: { taocan: 3, youtiao: 1, ludan: 1 }, maxItems: 2, two: 0.45, three: 0, stars: [13, 16, 19], seed: 1203 },
-        { duration: 120, count: 22, gap: [4.8, 6.0], patience: [19, 26], menu: ['taocan', 'youtiao', 'ludan'], weights: { taocan: 3, youtiao: 1, ludan: 1 }, maxItems: 2, two: 0.5, three: 0, stars: [14, 18, 20], seed: 1204 },
-        { duration: 125, count: 25, gap: [4.4, 5.5], patience: [17, 24], menu: ['taocan', 'youtiao', 'ludan'], weights: { taocan: 3, youtiao: 1, ludan: 1 }, maxItems: 3, two: 0.55, three: 0.15, stars: [16, 20, 23], seed: 1205 },
-        { duration: 130, count: 28, gap: [4.0, 5.0], patience: [15, 22], menu: ['taocan', 'youtiao', 'ludan'], weights: { taocan: 3, youtiao: 1, ludan: 1 }, maxItems: 3, two: 0.6, three: 0.25, stars: [18, 23, 27], seed: 1206 },
-        { duration: 135, count: 32, gap: [3.6, 4.6], patience: [13, 20], menu: ['taocan', 'youtiao', 'ludan'], weights: { taocan: 3, youtiao: 1, ludan: 1 }, maxItems: 3, two: 0.6, three: 0.3, stars: [20, 25, 30], seed: 1207 }
+        // 第 1 天：单点牛角包 / 单点卡布奇诺
+        { duration: 100, count: 9, gap: [8.0, 10.0], patience: [36, 44],
+          orders: [{ items: ['baozi'], w: 1 }, { items: ['doujiang'], w: 1 }],
+          stars: [6, 8, 9], seed: 1201 },
+        // 第 2 天：单点，或同时点牛角包 + 卡布奇诺
+        { duration: 110, count: 14, gap: [6.2, 7.6], patience: [28, 34],
+          orders: [{ items: ['baozi'], w: 2 }, { items: ['doujiang'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }],
+          stars: [10, 12, 14], seed: 1202 },
+        // 第 3 天：加入饼干（牛角包 + 饼干绑定套餐）
+        { duration: 120, count: 20, gap: [5.2, 6.4], patience: [20, 28],
+          orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziBiscotti'], w: 3 }],
+          stars: [13, 16, 19], seed: 1203 },
+        // 第 4 天：加入草莓（新增 牛角包 + 饼干 + 草莓 套餐）
+        { duration: 120, count: 22, gap: [4.8, 6.0], patience: [19, 26],
+          orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziBiscotti'], w: 3 }, { items: ['baoziBiscottiLudan'], w: 3 }],
+          stars: [14, 18, 20], seed: 1204 },
+        // 第 5 天：加入果酱 / 烤肠（组合只出 牛角包+果酱 / 牛角包+烤肠 / 牛角包+果酱+烤肠）
+        { duration: 125, count: 25, gap: [4.4, 5.5], patience: [17, 24],
+          orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziJam'], w: 3 }, { items: ['baozisausage'], w: 3 }, { items: ['baoziJamSausage'], w: 3 }],
+          stars: [16, 20, 23], seed: 1205 },
+        // 第 6-10 天：套餐随机搭配（果酱/草莓二选一，饼干/烤肠二选一），可多份套餐 + 卡布奇诺，客流递增
+        { duration: 130, count: 26, gap: [4.0, 5.0], patience: [16, 23], mix: { maxCombos: 2, p2: 0.35, cupChance: 0.35 }, stars: [15, 19, 22], seed: 1206 },
+        { duration: 135, count: 28, gap: [3.8, 4.8], patience: [15, 22], mix: { maxCombos: 2, p2: 0.42, cupChance: 0.40 }, stars: [16, 20, 23], seed: 1207 },
+        { duration: 140, count: 29, gap: [3.8, 4.8], patience: [15, 22], mix: { maxCombos: 2, p2: 0.48, cupChance: 0.42 }, stars: [16, 20, 24], seed: 1208 },
+        { duration: 145, count: 31, gap: [3.6, 4.6], patience: [14, 21], mix: { maxCombos: 2, p2: 0.52, cupChance: 0.46, cup2Chance: 0.08 }, stars: [17, 21, 25], seed: 1209 },
+        { duration: 150, count: 33, gap: [3.5, 4.5], patience: [13, 20], mix: { maxCombos: 3, p2: 0.52, p3: 0.06, cupChance: 0.50, cup2Chance: 0.10 }, stars: [18, 22, 26], seed: 1210 }
       ]
     },
     {
@@ -1216,10 +1246,10 @@
     ],
     tutorial: [
       '顾客的订单显示在右边的竖条里，做好一样就交一样',
-      '点下面的「生牛角包」放进烤箱，5 秒后点烤箱出炉',
-      '出炉的牛角包会先落到餐盘，再点卡布奇诺配成套餐',
-      '饼干 / 草莓 点一下直送；卡布奇诺现磨，5 秒一杯',
-      '套餐 / 汉堡这类要组装的才进餐盘，做好后点餐盘交付'
+      '点「生牛角包」放进烤箱，5 秒后点烤箱出炉，牛角包会落到餐盘上',
+      '牛角包落盘后点餐盘出餐；点饼干/草莓/果酱/烤肠加料再出餐',
+      '小食最多加两个：果酱和草莓二选一，饼干和烤肠二选一',
+      '卡布奇诺现磨 5 秒一杯，做好直接点一下就能出餐'
     ],
     dialogue: {
       idle: ['老板早啊', '今儿天真好', '刚送完孩子上学', '昨晚又加班了', '老样子，谢谢', '隔壁王姨推荐来的', '来点热乎的', '这条街就你家香'],
@@ -2829,6 +2859,61 @@
     D.fillCircle(ctx, 4, 8, 3.4, '#A8323C');
   };
 
+  // 早餐店绿瓶果酱（与冰淇淋店的红瓶果酱区分）
+  PAINTERS.jamBottle = function (ctx) {
+    ground(ctx, 26, 38);
+    // 玻璃瓶身
+    D.fillRR(ctx, -20, -24, 40, 56, 11, '#8FD49A');
+    outline(ctx, '#2F7A46', 3.5);
+    // 瓶内果酱
+    D.fillRR(ctx, -15, -8, 30, 34, 8, '#3E9B4F');
+    D.fillRR(ctx, -10, -4, 8, 24, 4, 'rgba(255,255,255,0.28)');
+    // 布盖 + 细绳
+    D.fillRR(ctx, -22, -38, 44, 16, 6, '#FFF4E8');
+    outline(ctx, '#C9B79D', 3);
+    D.fillRR(ctx, -22, -25, 44, 5, 2.5, '#E4572E');
+    // 标签
+    D.fillRR(ctx, -14, 2, 28, 17, 5, '#FFF7E2');
+    outline(ctx, '#D9B98A', 2);
+    D.fillCircle(ctx, -4, 10.5, 4.2, '#3E9B4F');
+    D.fillCircle(ctx, 5, 10.5, 3, '#6FC27C');
+    // 高光
+    D.fillRR(ctx, -15, -18, 6, 22, 3, 'rgba(255,255,255,0.5)');
+  };
+
+  // 烤肠（竹签串烤肠）
+  PAINTERS.sausage = function (ctx) {
+    ground(ctx, 32, 36);
+    ctx.save();
+    ctx.rotate(-0.2);
+    // 竹签
+    D.fillRR(ctx, -38, -3.5, 30, 7, 3.5, '#E2C08A');
+    outline(ctx, '#9A7040', 2.6);
+    // 肠身
+    ctx.beginPath();
+    ctx.moveTo(-12, -13);
+    ctx.quadraticCurveTo(12, -19, 34, -12);
+    ctx.quadraticCurveTo(44, -9, 42, 0);
+    ctx.quadraticCurveTo(44, 9, 34, 12);
+    ctx.quadraticCurveTo(12, 19, -12, 13);
+    ctx.quadraticCurveTo(-20, 0, -12, -13);
+    ctx.closePath();
+    ctx.fillStyle = '#C2553A'; ctx.fill();
+    outline(ctx, '#7E2F1E', 3.4);
+    // 焦烤纹
+    ctx.strokeStyle = 'rgba(90,32,18,0.5)'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    [[0, 0], [14, 0], [27, 0]].forEach(function (p) {
+      ctx.beginPath(); ctx.moveTo(p[0] + 5, -11); ctx.lineTo(p[0] - 5, 11); ctx.stroke();
+    });
+    // 油光
+    D.fillRR(ctx, 0, -10, 26, 4.5, 2.2, 'rgba(255,214,170,0.4)');
+    ctx.restore();
+    // 热气
+    ctx.strokeStyle = 'rgba(120,110,100,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(4, -24); ctx.quadraticCurveTo(10, -31, 3, -38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(24, -22); ctx.quadraticCurveTo(30, -29, 23, -36); ctx.stroke();
+  };
+
   PAINTERS.melon = function (ctx) {
     ground(ctx, 24, 38);
     D.fillRR(ctx, -16, -18, 32, 50, 9, '#7FD08A');
@@ -2986,6 +3071,20 @@
     ctx.restore();
   };
 
+  // 早餐店套餐：牛角包（主）+ 至多两个小食（副）组合绘制
+  function drawCombo(ctx, mainId, addIds, x, y, s, o) {
+    var sc = s == null ? 1 : s;
+    if (addIds.length === 1) {
+      A.food(ctx, mainId, x - 20 * sc, y + 2 * sc, sc * 0.78, o);
+      A.food(ctx, addIds[0], x + 20 * sc, y + 3 * sc, sc * 0.7, o);
+    } else {
+      A.food(ctx, mainId, x - 22 * sc, y + 2 * sc, sc * 0.68, o);
+      A.food(ctx, addIds[0], x + 17 * sc, y - 13 * sc, sc * 0.54, o);
+      A.food(ctx, addIds[1], x + 19 * sc, y + 13 * sc, sc * 0.54, o);
+    }
+  }
+  A.comboFood = drawCombo;
+
   A.food = function (ctx, id, x, y, s, o) {
     if (id === 'shavedIce' || id === 'melonSoda') {
       var sc2 = s == null ? 1 : s;
@@ -2995,14 +3094,16 @@
       ctx.restore();
       return;
     }
-    if (id === 'taocan') {
-      A.food(ctx, 'baozi', x - 16 * (s || 1), y, (s || 1) * 0.55, o);
-      A.food(ctx, 'doujiang', x + 22 * (s || 1), y + 2, (s || 1) * 0.55, o);
-      return;
-    }
     var alias = { baozi: 'croissant', baoziRaw: 'croissantRaw', youtiao: 'biscotti', ludan: 'strawberry', doujiang: 'cappuccino' };
     var fn = PAINTERS[alias[id]] || PAINTERS[id];
-    if (!fn) return;
+    if (!fn) {
+      // 没有专属画法的产品（早餐店组合套餐）：按配方画「牛角包 + 小食」
+      var pd = BZ.DATA && BZ.DATA.products && BZ.DATA.products[id];
+      if (pd && pd.recipe && pd.recipe.length > 1) {
+        drawCombo(ctx, pd.recipe[0], pd.recipe.slice(1), x, y, s, o);
+      }
+      return;
+    }
     o = o || {};
     ctx.save();
     ctx.translate(x, y);
@@ -5961,7 +6062,56 @@
     };
   }
 
+  // 早餐店 6-10 天随机套餐：牛角包 + 至多两个小食（果酱/草莓二选一，饼干/烤肠二选一）
+  var MIX_COMBOS = [
+    { id: 'baozi', w: 1 },
+    { id: 'baoziBiscotti', w: 3 },
+    { id: 'baoziLudan', w: 3 },
+    { id: 'baoziJam', w: 3 },
+    { id: 'baozisausage', w: 3 },
+    { id: 'baoziBiscottiLudan', w: 2 },
+    { id: 'baoziJamSausage', w: 2 },
+    { id: 'baoziBiscottiJam', w: 2 },
+    { id: 'baoziLudanSausage', w: 2 }
+  ];
+
+  function makeMixOrder(mix, rng) {
+    var n = 1;
+    if (mix.maxCombos >= 2 && rng.chance(mix.p2 || 0)) n = 2;
+    if (mix.maxCombos >= 3 && rng.chance(mix.p3 || 0)) n = 3;
+    var order = [];
+    for (var i = 0; i < n; i++) {
+      var total = 0, k;
+      for (k = 0; k < MIX_COMBOS.length; k++) total += MIX_COMBOS[k].w;
+      var r = rng.range(0, total), acc = 0, id = MIX_COMBOS[0].id;
+      for (k = 0; k < MIX_COMBOS.length; k++) {
+        acc += MIX_COMBOS[k].w;
+        if (r <= acc) { id = MIX_COMBOS[k].id; break; }
+      }
+      order.push(id);
+    }
+    var cups = 0;
+    if (rng.chance(mix.cupChance || 0)) cups = 1;
+    if (cups === 1 && rng.chance(mix.cup2Chance || 0)) cups = 2;
+    for (var c = 0; c < cups; c++) order.push('doujiang');
+    return order;
+  }
+
   function makeOrder(cfg, rng) {
+    // 早餐店 1-5 天：固定订单模板
+    if (cfg.orders) {
+      var total = 0;
+      for (var oi = 0; oi < cfg.orders.length; oi++) total += (cfg.orders[oi].w || 1);
+      var or = rng.range(0, total), oacc = 0, pick = cfg.orders[0];
+      for (var oj = 0; oj < cfg.orders.length; oj++) {
+        oacc += (cfg.orders[oj].w || 1);
+        if (or <= oacc) { pick = cfg.orders[oj]; break; }
+      }
+      return pick.items.slice();
+    }
+    // 早餐店 6-10 天：随机套餐搭配
+    if (cfg.mix) return makeMixOrder(cfg.mix, rng);
+
     var pool = cfg.menu.slice();
     var n = 1;
     if (cfg.maxItems >= 2 && rng.chance(cfg.two || 0)) n++;
@@ -6006,7 +6156,7 @@
       seats: [],
       plates: [],
       stations: [],
-      shelf: shop.shelf || [],
+      shelf: (shop.shelf || []).filter(function (sh) { return (sh.fromDay || 0) <= dayIndex; }),
       cd: {},
       coins: 0,
       served: 0,
@@ -6304,8 +6454,115 @@
     return true;
   }
 
+  // ---------------- 早餐店「牛角包 + 小食」灵活套餐盘 ----------------
+  // 盘子里先放牛角包（base），再加小食（adds，顺序随意，最多两个：果酱/草莓二选一，饼干/烤肠二选一）
+  function flexBase(st) { return st.shop && st.shop.baseComp; }
+
+  function findProductByComps(base, adds) {
+    for (var pid in D.products) {
+      var rec = D.products[pid].recipe;
+      if (rec[0] !== base || rec.length !== 1 + adds.length) continue;
+      var ok = true;
+      for (var i = 1; i < rec.length; i++) {
+        if (adds.indexOf(rec[i]) < 0) { ok = false; break; }
+      }
+      if (ok) return pid;
+    }
+    return null;
+  }
+
+  function canAddToPlate(st, plate, comp) {
+    var p = plateProduct(plate);
+    if (!p) return false;
+    var base = flexBase(st);
+    if (!base || D.products[p.id].recipe[0] !== base) return false;
+    var adds = p.adds || [];
+    if (adds.indexOf(comp) >= 0) return false;
+    if (adds.length >= 2) return false;
+    if (comp === 'youtiao' && adds.indexOf('sausage') >= 0) return false;
+    if (comp === 'sausage' && adds.indexOf('youtiao') >= 0) return false;
+    if (comp === 'ludan' && adds.indexOf('jamBottle') >= 0) return false;
+    if (comp === 'jamBottle' && adds.indexOf('ludan') >= 0) return false;
+    return !!findProductByComps(base, adds.concat([comp]));
+  }
+
+  function addFlexComponent(st, comp) {
+    var base = flexBase(st);
+    // 单品直送（如卡布奇诺）：点一下直接出餐
+    if (comp !== base) {
+      var single = null;
+      for (var spid in D.products) {
+        var srec = D.products[spid].recipe;
+        if (srec.length === 1 && srec[0] === comp) { single = spid; break; }
+      }
+      if (single) {
+        if (wantedItem(st, single) && deliverItem(st, single)) return 'deliver';
+        return 'nobody';
+      }
+    }
+    if (comp !== base) {
+      // 加料：优先放到「加完后正好有客人要」的盘子上；其次放到「继续加料能凑成客人套餐」的盘子上（已有加料的优先补全）
+      var best = -1, bestScore = -1;
+      for (var i = 0; i < st.plates.length; i++) {
+        var pl = st.plates[i], pp = plateProduct(pl);
+        if (!pp || !canAddToPlate(st, pl, comp)) continue;
+        var adds = pp.adds || [];
+        var newAdds = adds.concat([comp]);
+        var newPid = findProductByComps(base, newAdds);
+        if (!newPid) continue;
+        var exact = wantedItem(st, newPid);
+        var extend = false;
+        if (!exact) {
+          for (var wpid in D.products) {
+            var wrec = D.products[wpid].recipe;
+            if (wrec[0] !== base || !wantedItem(st, wpid)) continue;
+            var ok = true;
+            for (var a = 0; a < newAdds.length; a++) if (wrec.indexOf(newAdds[a]) < 0) { ok = false; break; }
+            if (ok) { extend = true; break; }
+          }
+        }
+        if (!exact && !extend) continue;
+        var score = (exact ? 4 : 1) + adds.length * 2;
+        if (score > bestScore) { bestScore = score; best = i; }
+      }
+      if (best >= 0) {
+        var bpl = st.plates[best], bp = plateProduct(bpl);
+        bp.adds = (bp.adds || []).concat([comp]);
+        bp.id = findProductByComps(base, bp.adds);
+        bp.step = bp.need = 1 + bp.adds.length;
+        st.events.push({ type: 'place', plate: best, comp: comp, done: true });
+        return 'place';
+      }
+      // 没人要带这个配料的套餐 → nobody；有人要但盘里还没有牛角包 → needBase
+      var anyCombo = false;
+      for (var pid in D.products) {
+        var rec = D.products[pid].recipe;
+        if (rec[0] === base && rec.indexOf(comp) >= 0 && wantedItem(st, pid)) { anyCombo = true; break; }
+      }
+      return anyCombo ? 'needBase' : 'nobody';
+    }
+
+    // 牛角包：放到空盘子上
+    var needBase = false;
+    for (var pid2 in D.products) {
+      var rec2 = D.products[pid2].recipe;
+      if (rec2[0] === base && wantedItem(st, pid2)) { needBase = true; break; }
+    }
+    if (!needBase) return 'nobody';
+    for (var e = 0; e < st.plates.length; e++) {
+      if (!st.plates[e].products.length) {
+        st.plates[e].products.push({ id: 'baozi', step: 1, need: 1, adds: [] });
+        st.events.push({ type: 'place', plate: e, comp: comp, done: true });
+        return 'place';
+      }
+    }
+    return 'noPlate';
+  }
+
   // 放进一份配料：组装菜进盘子；单品直接交付
   function addComponent(st, comp) {
+    if (flexBase(st)) return addFlexComponent(st, comp);
+
     // 1. 先补全正在组装、且下一步需要它的盘子
     for (var i = 0; i < st.plates.length; i++) {
       var p = plateProduct(st.plates[i]);
@@ -6393,7 +6650,7 @@
     if (s.state === 'cooking') return 'wait';
     if (s.state === 'ready') {
       var res = addComponent(st, s.comp);
-      if (res === 'noPlate' || res === 'wrong' || res === 'needPlate') {
+      if (res === 'noPlate' || res === 'wrong' || res === 'needPlate' || res === 'needBase') {
         st.events.push({ type: res, comp: s.comp, station: i });
         return res;
       }
@@ -6446,7 +6703,7 @@
     }
 
     var res2 = addComponent(st, comp);
-    if (res2 === 'noPlate' || res2 === 'wrong' || res2 === 'needPlate') {
+    if (res2 === 'noPlate' || res2 === 'wrong' || res2 === 'needPlate' || res2 === 'needBase') {
       st.events.push({ type: res2, comp: comp });
       return res2;
     }
@@ -6520,6 +6777,27 @@
     return false;
   }
 
+  // 这盘（已完成的）产品现在有没有客人要（早餐店灵活套餐盘用）
+  function plateWanted(st, plate) {
+    var p = plateProduct(plate);
+    if (!p || p.step < p.need) return false;
+    return wantedItem(st, p.id);
+  }
+
+  // 这盘能否当作目标产品 pid 的「在建盘」：完全相同但没做完，或（早餐店）盘里已有牛角包且加料是目标套餐的子集
+  function plateAsPartial(st, plate, pid) {
+    var p = plateProduct(plate);
+    if (!p) return null;
+    if (p.id === pid) return p.step < p.need ? p : null;
+    var base = flexBase(st);
+    if (!base) return null;
+    var rec = D.products[pid].recipe;
+    if (rec[0] !== base || D.products[p.id].recipe[0] !== base) return null;
+    var adds = p.adds || [];
+    for (var i = 0; i < adds.length; i++) if (rec.indexOf(adds[i]) < 0) return null;
+    return { id: pid, adds: adds, flex: true };
+  }
+
   function neededNow(st) {
     var map = {};
     for (var i = 0; i < st.seats.length; i++) {
@@ -6529,8 +6807,23 @@
         if (c.delivered[k]) continue;
         var pid = c.order[k];
         if (plateHasComplete(st, pid)) continue;
-        var bp = plateBuilding(st, pid);
-        var comp = bp ? D.products[pid].recipe[bp.step] : D.products[pid].recipe[0];
+        var rec = D.products[pid].recipe;
+        var bp = null;
+        for (var pi = 0; pi < st.plates.length; pi++) {
+          bp = plateAsPartial(st, st.plates[pi], pid);
+          if (bp) break;
+        }
+        var comp;
+        if (bp && bp.flex) {
+          comp = rec[0];
+          for (var r = 1; r < rec.length; r++) {
+            if (bp.adds.indexOf(rec[r]) < 0) { comp = rec[r]; break; }
+          }
+        } else if (bp) {
+          comp = rec[bp.step];
+        } else {
+          comp = rec[0];
+        }
         map[comp] = (map[comp] || 0) + 1;
       }
     }
@@ -6540,9 +6833,9 @@
   function botStep(st) {
     if (st.over) return;
 
-    // 交付成品的组装菜
+    // 交付成品的组装菜（只出客人要的那盘）
     for (var i = 0; i < st.plates.length; i++) {
-      if (isComplete(st.plates[i])) { servePlate(st, i); return; }
+      if (isComplete(st.plates[i]) && plateWanted(st, st.plates[i])) { servePlate(st, i); return; }
     }
 
     // 需要先选杯型的店：给还没落盘的饮料选一个空杯
@@ -6590,7 +6883,13 @@
     }
 
     for (var comp2 in needs) {
-      if (needs[comp2] > 0 && addComponent(st, comp2) !== 'nobody') return;
+      if (!needs[comp2]) continue;
+      // 灶台加工 / 货架直供的配料只能走对应入口，不能凭空装盘或直送
+      if (rawForComp(st, comp2)) continue;
+      var hasShelf = false;
+      for (var sh2 = 0; sh2 < st.shelf.length; sh2++) if (st.shelf[sh2].comp === comp2) hasShelf = true;
+      if (hasShelf) continue;
+      if (addComponent(st, comp2) !== 'nobody') return;
     }
   }
 
@@ -6608,6 +6907,7 @@
     isComplete: isComplete,
     progressOf: progressOf,
     orderDone: orderDone,
+    plateWanted: plateWanted,
     cookMul: cookMul,
     botStep: botStep,
     summary: summary
@@ -6668,11 +6968,11 @@
     },
     stars: function (shopId) {
       load();
-      return data.stars[shopId] || [0, 0, 0, 0, 0, 0, 0];
+      return data.stars[shopId] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     },
     setStars: function (shopId, dayIndex, n) {
       load();
-      var arr = data.stars[shopId] || [0, 0, 0, 0, 0, 0, 0];
+      var arr = data.stars[shopId] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
       arr[dayIndex] = Math.max(arr[dayIndex] || 0, n);
       data.stars[shopId] = arr;
       save();
@@ -7210,6 +7510,16 @@
     [330, 290], [444, 290], [558, 290],
     [444, 396]
   ];
+  // 10 天关卡（早餐店）：4 + 3 + 3 三行排布
+  var MEDALS10 = [
+    [325, 204], [405, 204], [485, 204], [565, 204],
+    [369, 298], [445, 298], [521, 298],
+    [369, 392], [445, 392], [521, 392]
+  ];
+  function medalPositions(n) {
+    if (n <= MEDALS.length) return MEDALS;
+    return MEDALS10;
+  }
 
   function ribbon(ctx, x, y, w, h, label, size) {
     var grad = ctx.createLinearGradient(0, y, 0, y + h);
@@ -7551,10 +7861,11 @@
 
     // 左页标题 + 7 天星星徽章
     ribbon(ctx, X + 30, Y + 18, LH - 60, 54, shop.name, 27);
-    D.text(ctx, '关卡', X + 48, Y + 98, { size: 17, align: 'left', color: '#A97642' });
-    D.text(ctx, S.shopStars(shop.id) + ' / ' + (shop.days.length * 3) + ' 星', X + LH - 48, Y + 99, { size: 16, align: 'right', color: '#A97642' });
-    for (var d = 0; d < shop.days.length && d < MEDALS.length; d++) {
-      var m = MEDALS[d], open = d === 0 || (stars[d - 1] || 0) > 0;
+    D.text(ctx, '关卡', X + 48, Y + 94, { size: 17, align: 'left', color: '#A97642' });
+    D.text(ctx, S.shopStars(shop.id) + ' / ' + (shop.days.length * 3) + ' 星', X + LH - 48, Y + 95, { size: 16, align: 'right', color: '#A97642' });
+    var mpos = medalPositions(shop.days.length);
+    for (var d = 0; d < shop.days.length && d < mpos.length; d++) {
+      var m = mpos[d], open = d === 0 || (stars[d - 1] || 0) > 0;
       var earned = stars[d] || 0;
       medalStar(ctx, m[0], m[1], earned, open, open && d === nd);
       D.fillCircle(ctx, m[0] + 25, m[1] + 25, 15, open ? '#D6453D' : '#A9A6A0');
@@ -7796,10 +8107,16 @@
       var rp = this.st.plates[0].products[0];
       if (rp) rp.step = Math.min(p.rstep || 0, rp.need);
     }
-    if (p.pre) { for (var pii = 0; pii < Math.min(4, p.pre); pii++) this.st.plates[pii].products = [{ id: 'taocan', step: 1, need: 2 }]; }
+    if (p.pre) { for (var pii = 0; pii < Math.min(4, p.pre); pii++) this.st.plates[pii].products = [{ id: 'baozi', step: 1, need: 1, adds: [] }]; }
     if (p.stack != null) {
-      if (p.force === 'taocan') this.st.plates[0].products = [{ id: 'taocan', step: Math.min(p.stack, 2), need: 2 }];
-      else this.st.plates[0].products = [{ id: 'burger', step: Math.min(p.stack, 4), need: 4 }];
+      var fp = p.force && DATA.products[p.force];
+      if (fp && fp.recipe && fp.recipe[0] === 'baozi') {
+        var fneed = fp.recipe.length;
+        var fadds = fp.recipe.slice(1).slice(0, Math.max(0, p.stack - 1));
+        this.st.plates[0].products = [{ id: p.force, step: Math.min(p.stack, fneed), need: fneed, adds: fadds }];
+      } else {
+        this.st.plates[0].products = [{ id: 'burger', step: Math.min(p.stack, 4), need: 4 }];
+      }
     }
     if (p.flash) { this.plateFx[0] = { drop: 0, shake: 0, flash: 0.7 }; this.addSparkle(534, 452, 9); }
     if (p.finish) this.runToEnd();
@@ -7835,6 +8152,22 @@
   };
 
   DayScene.prototype.showToast = function (txt) { this.toast = txt; this.toastT = 1.7; };
+
+  // 早餐店：当前是否有客人正在等「牛角包 + 小食」的套餐（而不是单点牛角包）
+  DayScene.prototype.wantsCombo = function () {
+    var st = this.st, base = st.shop.baseComp;
+    if (!base) return false;
+    for (var i = 0; i < st.seats.length; i++) {
+      var c = st.seats[i].cust;
+      if (!c || c.leaving) continue;
+      for (var k = 0; k < c.order.length; k++) {
+        if (c.delivered[k]) continue;
+        var pid = c.order[k], rec = DATA.products[pid].recipe;
+        if (pid !== base && rec[0] === base) return true;
+      }
+    }
+    return false;
+  };
 
   DayScene.prototype.addFloat = function (x, y, text, color, size) {
     this.particles.push({ kind: 'text', x: x, y: y, text: text, color: color || '#FFD363', size: size || 28, t: 0, life: 1.1, vy: -70 });
@@ -7890,7 +8223,8 @@
     baozi: 'place_baozi', bun: 'place_bun', patty: 'place_patty', lettuce: 'place_lettuce', sauce: 'place_sauce',
     fries: 'place_fries', ice: 'place_ice', gelato: 'place_gelato', jam: 'place_jam', melon: 'place_melon',
     soda: 'place_soda', ludan: 'place_fruit', spoon: 'place_spoon', straw: 'place_straw',
-    doujiang: 'place_cup', cola: 'place_cup', youtiao: 'place_biscuit'
+    doujiang: 'place_cup', cola: 'place_cup', youtiao: 'place_biscuit',
+    jamBottle: 'place_jam', sausage: 'place_patty'
   };
   var DELIVER_SFX = {
     cola: 'deliver_cola', youtiao: 'deliver_youtiao', ludan: 'deliver_ludan',
@@ -7966,7 +8300,9 @@
         }
       } else if (e.type === 'noMatch') {
         BZ.Audio.play('err_wrong');
-        this.showToast('没有客人要这盘，双击餐盘倒掉');
+        var np = e.plate != null && st.plates[e.plate] ? st.plates[e.plate].products[0] : null;
+        var needAdd = st.shop.baseComp && np && np.adds && np.adds.length === 0 && np.id === st.shop.baseComp && this.wantsCombo();
+        this.showToast(needAdd ? '客人要的是套餐，点小食加料再出餐' : '没有客人要这盘，双击餐盘倒掉');
       } else if (e.type === 'notReady') {
         BZ.Audio.play('err_wrong');
         this.showToast('这盘还没做完');
@@ -7983,6 +8319,9 @@
       } else if (e.type === 'needPlate') {
         BZ.Audio.play('err_soft');
         this.showToast('先点空杯选一种饮品');
+      } else if (e.type === 'needBase') {
+        BZ.Audio.play('err_soft');
+        this.showToast('先把牛角包放到盘子里，再加' + DATA.components[e.comp].name);
       } else if (e.type === 'wrong') {
         BZ.Audio.play('err_wrong');
         this.showToast('配方错误：杯型和配料对不上');
@@ -8075,7 +8414,14 @@
     if (c.leaving) tx += BZ.easeInCubic(Math.min(1, c.leaveT / 0.8)) * (c.dir > 0 ? 1 : -1) * 190;
     else if (c.enterT < 0.38) tx += (1 - BZ.easeOutCubic(c.enterT / 0.38)) * (seatIndex === 0 ? -140 : 140);
 
-    var w = 196, h = 58, x = tx - w / 2, y = 76;
+    var w = 196, x = tx - w / 2, y = 76;
+    var size = 15, sp = 19;
+    var lines = wrapLines(ctx, c.talk.text, w - 28, size);
+    if (lines.length > 3) {
+      size = 13; sp = 17;
+      lines = wrapLines(ctx, c.talk.text, w - 24, size);
+    }
+    var h = Math.max(58, lines.length * sp + 14);
     D.panel(ctx, x, y, w, h, { r: 15, fill: '#FFFDF6', shadowBlur: 10, shadowY: 5, highlight: false });
     ctx.beginPath();
     ctx.moveTo(tx - 9, y + h - 2);
@@ -8086,10 +8432,9 @@
     ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
     D.fillRR(ctx, tx - 13, y + h - 7, 26, 7, 0, '#FFFDF6');
 
-    var lines = wrapLines(ctx, c.talk.text, w - 28, 15);
-    var mid = y + h / 2 - (lines.length - 1) * 9.5;
+    var mid = y + h / 2 - (lines.length - 1) * sp / 2;
     for (var i = 0; i < lines.length; i++) {
-      D.text(ctx, lines[i], tx, mid + i * 19, { size: 15, color: '#4B3527' });
+      D.text(ctx, lines[i], tx, mid + i * sp, { size: size, color: '#4B3527' });
     }
   };
 
@@ -8319,7 +8664,10 @@
     for (var i = 0; i < n; i++) {
       var ry = y + 30 + i * rowH + rowH / 2;
       var done = c.delivered[i];
-      A.food(ctx, c.order[i], x + 26, ry, c.order[i] === 'taocan' ? 0.44 : 0.32, { alpha: done ? 0.32 : 1 });
+      var pid = c.order[i];
+      var pdef = DATA.products[pid];
+      var combo = pid !== 'baozi' && pdef && pdef.recipe && pdef.recipe[0] === 'baozi' && pdef.recipe.length > 1;
+      A.food(ctx, pid, x + 26, ry, combo ? 0.46 : 0.32, { alpha: done ? 0.32 : 1 });
       if (done) {
         D.fillCircle(ctx, x + w - 18, ry, 9, '#6FBF4A');
         D.check(ctx, x + w - 18, ry, 11, '#fff', 3);
@@ -8424,9 +8772,19 @@
         A.vessel(ctx, prod.id, prod.step, cx, plateY + 8, 0.72);
       } else if (prod.id === 'burger') {
         A.burgerStack(ctx, cx, plateY - 4, prod.step, 1, 1.3);
-      } else if (prod.id === 'taocan') {
-        A.food(ctx, 'baozi', cx - 24, plateY - 28, 0.6, { alpha: prod.step >= 1 ? 1 : 0.3 });
-        if (prod.step >= 2) A.food(ctx, 'doujiang', cx + 28, plateY - 26, 0.6);
+      } else if (prod.adds) {
+        // 早餐店灵活套餐盘：牛角包 + 已加的小食
+        var padds = prod.adds || [];
+        if (padds.length === 0) {
+          A.food(ctx, 'baozi', cx, plateY - 28, 0.74);
+        } else if (padds.length === 1) {
+          A.food(ctx, 'baozi', cx - 28, plateY - 28, 0.62);
+          A.food(ctx, padds[0], cx + 28, plateY - 24, 0.62);
+        } else {
+          A.food(ctx, 'baozi', cx - 34, plateY - 26, 0.56);
+          A.food(ctx, padds[0], cx + 10, plateY - 36, 0.5);
+          A.food(ctx, padds[1], cx + 34, plateY - 22, 0.5);
+        }
       } else if (prod.step > 0) {
         A.food(ctx, prod.id, cx, plateY - 30, 0.72);
       }
@@ -8446,11 +8804,18 @@
     }
 
     if (complete) {
-      // 绿色对勾徽章 + 点我出餐
-      D.fillCircle(ctx, cx - 36, r.y + 15, 13, '#2A9D8F');
-      D.circle(ctx, cx - 36, r.y + 15, 13); ctx.strokeStyle = '#FFF9EC'; ctx.lineWidth = 2.5; ctx.stroke();
-      D.check(ctx, cx - 36, r.y + 15, 13, '#FFF9EC', 3.2);
-      D.text(ctx, '点我出餐', cx + 14, r.y + 16, { size: 15, color: '#FFF3D6', stroke: 'rgba(24,70,62,0.95)', sw: 4 });
+      var wantNow = Sim.plateWanted ? Sim.plateWanted(st, plate) : true;
+      var needAdd = !wantNow && prod && prod.adds && prod.adds.length === 0 && prod.id === st.shop.baseComp && this.wantsCombo();
+      if (needAdd) {
+        // 牛角包已落盘，但客人要的是套餐：提示先加小食
+        D.text(ctx, '点小食加料', cx, r.y + 16, { size: 15, color: '#FFF3D6', stroke: 'rgba(110,56,14,0.95)', sw: 4 });
+      } else {
+        // 绿色对勾徽章 + 点我出餐
+        D.fillCircle(ctx, cx - 36, r.y + 15, 13, '#2A9D8F');
+        D.circle(ctx, cx - 36, r.y + 15, 13); ctx.strokeStyle = '#FFF9EC'; ctx.lineWidth = 2.5; ctx.stroke();
+        D.check(ctx, cx - 36, r.y + 15, 13, '#FFF9EC', 3.2);
+        D.text(ctx, '点我出餐', cx + 14, r.y + 16, { size: 15, color: '#FFF3D6', stroke: 'rgba(24,70,62,0.95)', sw: 4 });
+      }
     }
 
     (function (idx) {
