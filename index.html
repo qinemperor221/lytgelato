@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#20140e">`n<meta name="mobile-web-app-capable" content="yes">`n<meta name="apple-mobile-web-app-capable" content="yes">`n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`n<meta name="apple-mobile-web-app-title" content="今日开张">
+<meta name="theme-color" content="#20140e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="今日开张">
 <title>今日开张 · 早餐店经营</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #20140e; }
@@ -15,7 +19,7 @@
   }
   #game { display: block; touch-action: none; box-shadow: 0 0 48px rgba(0,0,0,0.65); }
   #rotate {
-    display: none; position: fixed; inset: 0; background: #20140e; color: #fff3d6;
+    display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #20140e; color: #fff3d6;
     align-items: center; justify-content: center; flex-direction: column;
     font-size: 20px; letter-spacing: 2px; z-index: 20;
   }
@@ -23,7 +27,8 @@
     #rotate { display: flex; }
   }
   #fs {
-    position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+    position: fixed; right: 12px; bottom: 12px;
+    right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
     z-index: 30; padding: 9px 16px; border-radius: 999px; border: 2px solid #3a2a22;
     background: rgba(255,253,246,0.94); color: #4b3527; font-size: 15px; font-weight: 700;
     font-family: inherit; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
@@ -36,11 +41,52 @@
     max-width: 78vw; padding: 16px 22px; border-radius: 16px; background: rgba(30,18,10,0.92);
     color: #fff3d6; font-size: 16px; line-height: 1.5; text-align: center;
   }
+  /* 启动保护层：游戏首帧画出来之前显示；若脚本被拦截/报错，这里会给出提示，而不是一片黑 */
+  #boot {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 60;
+    background: #20140e; color: #fff3d6;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    padding: 12px 20px; box-sizing: border-box; text-align: center;
+    font-size: 15px; line-height: 1.55; overflow: auto;
+  }
+  #boot .inner { margin: auto; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  #boot h1 { margin: 0 0 2px; font-size: 24px; letter-spacing: 3px; color: #ffd36b; }
+  #boot .sub { opacity: .8; max-width: 620px; }
+  #boot .err {
+    display: none; margin-top: 8px; padding: 6px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.08); color: #ffb4a0; font-size: 12px;
+    max-width: 88vw; word-break: break-all; text-align: left;
+  }
+  #boot .tip { margin-top: 8px; font-size: 12px; opacity: .58; max-width: 660px; }
+  #boot a {
+    display: inline-block; margin-top: 10px; padding: 8px 24px; border-radius: 999px;
+    background: #ffb347; color: #4a2a08; font-weight: 700; font-size: 15px; text-decoration: none;
+  }
+  /* 手机横屏时页面高度很小，压缩提示层，保证完整可见 */
+  @media (max-height: 380px) {
+    #boot { padding: 6px 16px; line-height: 1.4; }
+    #boot h1 { font-size: 17px; letter-spacing: 2px; margin: 0; }
+    #boot .sub { font-size: 11px; }
+    #boot a { margin-top: 5px; padding: 4px 18px; font-size: 12px; }
+    #boot .tip { margin-top: 5px; font-size: 10px; line-height: 1.35; }
+    #boot .err { margin-top: 4px; padding: 3px 8px; font-size: 10px; }
+  }
 </style>
 </head>
 <body>
   <canvas id="game" width="1280" height="720"></canvas>
-  <div id="rotate">请把手机横过来 →<br><span style="opacity:.6;font-size:14px;margin-top:12px">进入后点右下角「全屏」</span></div>`n  <button id="fs">⛶ 全屏</button>`n  <div id="fshint"></div>
+  <div id="rotate">请把手机横过来 →<br><span style="opacity:.6;font-size:14px;margin-top:12px">进入后点右下角「全屏」</span></div>
+  <button id="fs">⛶ 全屏</button>
+  <div id="fshint"></div>
+  <div id="boot">
+    <div class="inner">
+      <h1>今日开张</h1>
+      <div class="sub" id="bootSub">正在加载游戏…</div>
+      <div class="err" id="bootErr"></div>
+      <a href="">刷新重试</a>
+      <div class="tip">若一直停在这里：请关闭浏览器的「省流 / 云加速 / 阅读模式 / 无痕模式」或广告拦截后刷新，也可改用 Chrome、手机自带浏览器打开本页。</div>
+    </div>
+  </div>
 
   <script>
 /* src/core.js */
@@ -8890,6 +8936,35 @@
   var ctx = canvas.getContext('2d');
   var dpr = 1;
 
+  // 启动保护层：首帧画出来之前盖在屏幕上；脚本被拦截或报错时把原因显示出来
+  var boot = document.getElementById('boot');
+  var bootSub = document.getElementById('bootSub');
+  var bootErr = document.getElementById('bootErr');
+  var bootDone = false;
+  function hideBoot() {
+    if (bootDone) return;
+    bootDone = true;
+    if (boot && boot.style) boot.style.display = 'none';
+  }
+  function showBootError(msg) {
+    if (!boot || !boot.style) return;
+    boot.style.display = 'flex';
+    if (bootSub) bootSub.textContent = '游戏没能正常启动';
+    if (bootErr) { bootErr.style.display = 'block'; bootErr.textContent = String(msg || '未知错误'); }
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('error', function (ev) {
+      if (!ev || (!ev.message && !ev.error)) return;   // 忽略资源加载类错误
+      var where = ev.filename ? (' @ ' + String(ev.filename).split('/').pop() + ':' + (ev.lineno || 0)) : '';
+      showBootError('脚本错误：' + (ev.message || (ev.error && ev.error.message) || '未知') + where);
+    });
+  }
+  setTimeout(function () {
+    if (!bootDone && bootSub && boot && boot.style.display !== 'flex') {
+      bootSub.textContent = '加载时间有点长…如果一直停在这里，请按下面的提示操作后刷新';
+    }
+  }, 5000);
+
   function resize() {
     var vw = window.innerWidth, vh = window.innerHeight;
     var scale = Math.min(vw / BZ.W, vh / BZ.H);
@@ -8994,8 +9069,15 @@
     last = now;
     if (dt > 0.06) dt = 0.06;
     if (dt < 0) dt = 0;
-    BZ.App.update(dt);
-    BZ.App.draw(ctx);
+    try {
+      BZ.App.update(dt);
+      BZ.App.draw(ctx);
+    } catch (e) {
+      // 绘制/更新出错时不要无声卡死：把错误显示在屏幕上，方便定位
+      showBootError('运行出错：' + (e && e.message ? e.message : e));
+      return;
+    }
+    hideBoot();
     requestAnimationFrame(frame);
   }
 
