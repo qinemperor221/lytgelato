@@ -1140,6 +1140,8 @@
     baozi: { id: 'baozi', name: '牛角包', icon: 'croissant' },
     youtiao: { id: 'youtiao', name: '饼干', icon: 'biscotti' },
     ludan: { id: 'ludan', name: '草莓', icon: 'strawberry' },
+    berryRed: { id: 'berryRed', name: '红草莓', icon: 'strawberry' },
+    berryPink: { id: 'berryPink', name: '粉草莓', icon: 'strawberryPink' },
     jamBottle: { id: 'jamBottle', name: '果酱', icon: 'jamBottle' },
     sausage: { id: 'sausage', name: '烤肠', icon: 'sausage' },
     doujiang: { id: 'doujiang', name: '卡布奇诺', icon: 'cappuccino' },
@@ -1202,8 +1204,11 @@
     // 薯条：先放薯条盒，薯条炸好一次装满所有薯条盒
     fries: { id: 'fries', name: '薯条', price: 9, unit: '份', recipe: ['friesBox', 'fries'] },
     cola: { id: 'cola', name: '可乐', price: 7, unit: '杯', recipe: ['cola'] },
-    shavedIce: { id: 'shavedIce', name: '草莓刨冰', price: 16, unit: '份', recipe: ['ice', 'jam', 'gelato', 'ludan', 'spoon'] },
-    melonSoda: { id: 'melonSoda', name: '蜜瓜苏打', price: 15, unit: '杯', recipe: ['ice', 'melon', 'soda', 'gelato', 'ludan', 'straw'] }
+    // 冰淇淋店：杯型（刨冰/苏打）决定形态，果酱（草莓果酱/蜜瓜糖浆）决定口味；草莓可选，红/粉二选一
+    shavedIce: { id: 'shavedIce', name: '草莓刨冰', price: 16, unit: '份', cup: 'ice', flavor: 'jam', recipe: ['ice', 'jam', 'gelato', 'spoon'] },
+    melonShavedIce: { id: 'melonShavedIce', name: '蜜瓜刨冰', price: 16, unit: '份', cup: 'ice', flavor: 'melon', recipe: ['ice', 'melon', 'gelato', 'spoon'] },
+    strawberrySoda: { id: 'strawberrySoda', name: '草莓苏打', price: 15, unit: '杯', cup: 'soda', flavor: 'jam', recipe: ['ice', 'jam', 'soda', 'gelato', 'straw'] },
+    melonSoda: { id: 'melonSoda', name: '蜜瓜苏打', price: 15, unit: '杯', cup: 'soda', flavor: 'melon', recipe: ['ice', 'melon', 'soda', 'gelato', 'straw'] }
   };
 
   var SHOPS = [
@@ -1330,31 +1335,64 @@
       // 4 台冰淇淋机各在出餐盘正上方，轮到加冰淇淋时点它从上往下打进杯子并进入冷却
       cupKinds: true,
       iceBinMax: 4,
-      products: ['shavedIce', 'melonSoda'],
+      products: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'],
+      // 两种杯子：杯型决定形态，口味由第 2 步加的果酱/糖浆决定（果酱混用）
       cups: [
-        { pid: 'shavedIce', name: '刨冰杯' },
-        { pid: 'melonSoda', name: '苏打杯' }
+        { id: 'ice', name: '刨冰杯', vessel: 'shavedIce', recipe: ['ice', 'flavor', 'gelato', 'spoon'] },
+        { id: 'soda', name: '苏打杯', vessel: 'melonSoda', recipe: ['ice', 'flavor', 'soda', 'gelato', 'straw'] }
       ],
       stations: [
         { kind: 'iceMachine', comp: 'ice', count: 1, cook: 0 },
-        { kind: 'icecreamMachine', comp: 'gelato', count: 4, cook: 0, cd: 4.0 }
+        { kind: 'icecreamMachine', comp: 'gelato', count: 4, cook: 0, cd: 3.0 }
       ],
       shelf: [
-        { comp: 'jam' },
-        { comp: 'melon' },
-        { comp: 'soda', cooldown: 5 },
-        { comp: 'ludan' },
-        { comp: 'spoon' },
-        { comp: 'straw' }
+        { comp: 'jam', hint: '点击加料' },
+        { comp: 'melon', fromDay: 1, hint: '点击加料' },
+        { comp: 'soda', fromDay: 1, cooldown: 5, hint: '点击加料' },
+        { comp: 'spoon', hint: '点击加料' },
+        { comp: 'straw', fromDay: 1, hint: '点击加料' },
+        { comp: 'berryRed', fromDay: 3, hint: '冰淇淋后加' },
+        { comp: 'berryPink', fromDay: 4, hint: '冰淇淋后加' }
       ],
       days: [
-        { duration: 100, count: 7, gap: [9.5, 11.5], patience: [55, 65], menu: ['melonSoda'], weights: { melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 6, 7], seed: 3201 },
-        { duration: 110, count: 9, gap: [9.0, 11.0], patience: [50, 60], menu: ['shavedIce'], weights: { shavedIce: 1 }, maxItems: 1, two: 0, three: 0, stars: [5, 7, 9], seed: 3202 },
-        { duration: 110, count: 7, gap: [11.0, 13.0], patience: [46, 56], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 5, 6], seed: 3203 },
-        { duration: 120, count: 11, gap: [7.8, 9.4], patience: [42, 50], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.15, three: 0, stars: [5, 7, 9], seed: 3204 },
-        { duration: 125, count: 13, gap: [7.2, 8.8], patience: [38, 46], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.25, three: 0, stars: [6, 8, 10], seed: 3205 },
-        { duration: 130, count: 14, gap: [6.8, 8.2], patience: [36, 44], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.3, three: 0, stars: [7, 9, 11], seed: 3206 },
-        { duration: 145, count: 15, gap: [6.8, 8.2], patience: [36, 44], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.35, three: 0, stars: [8, 9, 11], seed: 3207 }
+        // 第 1 天：只做草莓刨冰，不加草莓
+        { duration: 100, count: 7, gap: [9.5, 11.5], patience: [55, 65], menu: ['shavedIce'], weights: { shavedIce: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 6, 7], seed: 3201 },
+        // 第 2 天：只做蜜瓜苏打，不加草莓
+        { duration: 110, count: 8, gap: [9.0, 11.0], patience: [50, 60], menu: ['melonSoda'], weights: { melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [5, 7, 8], seed: 3202 },
+        // 第 3 天：随机制作草莓刨冰或蜜瓜苏打（都不加草莓）
+        { duration: 110, count: 9, gap: [9.0, 10.5], patience: [48, 58], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [5, 7, 9], seed: 3203 },
+        // 第 4 天：加入红草莓，客人可能要求加红草莓
+        { duration: 120, count: 11, gap: [8.0, 9.5], patience: [42, 52], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.2, three: 0, berry: { none: 0.45, berryRed: 0.55 }, stars: [6, 8, 10], seed: 3204 },
+        // 第 5 天：加入粉草莓（红/粉二选一）
+        { duration: 125, count: 13, gap: [7.2, 8.8], patience: [38, 48], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.3, three: 0, berry: { none: 0.3, berryRed: 0.35, berryPink: 0.35 }, stars: [7, 9, 11], seed: 3205 },
+        // 第 6 天：新增草莓苏打 / 蜜瓜刨冰（果酱混用）
+        { duration: 130, count: 14, gap: [6.8, 8.2], patience: [36, 44], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.35, three: 0, berry: { none: 0.35, berryRed: 0.33, berryPink: 0.32 }, stars: [8, 10, 12], seed: 3206 },
+        // 第 7 天：四种全开，客流增加，草莓需求更高
+        { duration: 135, count: 15, gap: [6.4, 7.8], patience: [34, 42], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.4, three: 0, berry: { none: 0.25, berryRed: 0.4, berryPink: 0.35 }, stars: [8, 10, 12], seed: 3207 },
+        // 第 8 天：双杯组合变多
+        { duration: 140, count: 15, gap: [6.0, 7.2], patience: [32, 40], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.5, three: 0, berry: { none: 0.2, berryRed: 0.42, berryPink: 0.38 }, stars: [9, 11, 13], seed: 3208 },
+        // 第 9 天：固定组合（如粉草莓刨冰 + 红草莓蜜瓜苏打），双杯为主
+        { duration: 150, count: 15, gap: [6.0, 7.2], patience: [32, 40],
+          orders: [
+            { items: ['shavedIce|berryPink', 'melonSoda|berryRed'], w: 3 },
+            { items: ['melonShavedIce|berryRed', 'strawberrySoda|berryPink'], w: 3 },
+            { items: ['shavedIce|berryRed', 'melonSoda'], w: 2 },
+            { items: ['melonSoda|berryPink'], w: 2 },
+            { items: ['strawberrySoda|berryRed'], w: 2 },
+            { items: ['melonShavedIce'], w: 1 },
+            { items: ['shavedIce'], w: 1 }
+          ], stars: [9, 11, 13], seed: 3209 },
+        // 第 10 天：高峰，双杯不同草莓 + 更高客流
+        { duration: 155, count: 15, gap: [5.8, 6.8], patience: [32, 40],
+          orders: [
+            { items: ['shavedIce|berryPink', 'melonSoda|berryRed'], w: 3 },
+            { items: ['strawberrySoda|berryRed', 'melonShavedIce|berryPink'], w: 2 },
+            { items: ['shavedIce|berryRed', 'strawberrySoda'], w: 2 },
+            { items: ['melonSoda|berryPink', 'melonShavedIce'], w: 2 },
+            { items: ['shavedIce|berryPink', 'strawberrySoda|berryRed'], w: 2 },
+            { items: ['melonShavedIce|berryPink'], w: 2 },
+            { items: ['melonSoda|berryRed'], w: 2 }
+          ], stars: [8, 10, 12], seed: 3210 }
       ]
     }
   ];
@@ -1379,10 +1417,38 @@
     tutorialIce: [
       '点右下角的刨冰杯或苏打杯，杯子会放到空出餐盘上',
       '点制冰机往冰块盘下冰（最多 4 份），再点冰块盘把冰舀进杯子',
-      '按顺序加料：刨冰 冰块→果酱→冰淇淋→草莓→勺子',
-      '蜜瓜苏打 冰块→蜜瓜糖浆→苏打水→冰淇淋→草莓→吸管',
+      '按顺序加料：刨冰 冰块→果酱→冰淇淋→勺子',
+      '苏打 冰块→糖浆→苏打水→冰淇淋→吸管',
       '轮到加冰淇淋时，点出餐盘正上方的冰淇淋机，机器要冷却'
     ],
+    // 第 4 / 5 / 6 天的新玩法教学（首次进入该天时弹出）
+    tutorialIceDays: {
+      3: {
+        title: '新配料：红草莓',
+        lines: [
+          '今天起客人可能会要求「加红草莓」',
+          '加完冰淇淋后，点红草莓给杯子加料再出餐',
+          '客人没要求时加不加都行，加的话只放一种草莓'
+        ]
+      },
+      4: {
+        title: '新配料：粉草莓',
+        lines: [
+          '今天起还会出现「加粉草莓」的订单',
+          '红草莓和粉草莓只能二选一，不能同时加',
+          '订单卡片和气泡会写清楚要红草莓还是粉草莓'
+        ]
+      },
+      5: {
+        title: '新菜单：果酱混用',
+        lines: [
+          '刨冰杯 + 草莓果酱 = 草莓刨冰；+ 蜜瓜糖浆 = 蜜瓜刨冰',
+          '苏打杯 + 草莓果酱 = 草莓苏打；+ 蜜瓜糖浆 = 蜜瓜苏打',
+          '果酱和糖浆两种杯型都能用，按订单口味加',
+          '顺序：先加冰 → 果酱/糖浆 →（苏打水）→ 冰淇淋 → 勺子/吸管'
+        ]
+      }
+    },
     tutorialBurger: [
       '点生肉饼/生鸡块/生薯条下锅，做好后点锅取用',
       '先点面包片/卷饼/薯条盒，放到对应的餐盘上',
@@ -3050,6 +3116,33 @@
     D.ellipse(ctx, -14, 0, 8, 14, 0.3); ctx.fill();
   };
 
+  // 粉草莓：形状与红草莓一致，果身是粉色，方便一眼区分
+  PAINTERS.strawberryPink = function (ctx) {
+    ground(ctx, 28, 36);
+    ctx.beginPath();
+    ctx.moveTo(0, 34);
+    ctx.bezierCurveTo(-42, 8, -36, -26, 0, -18);
+    ctx.bezierCurveTo(36, -26, 42, 8, 0, 34);
+    ctx.closePath();
+    ctx.fillStyle = '#FF8FB4'; ctx.fill();
+    outline(ctx, '#C2557F', 3.5);
+    [[-12, 2], [4, 8], [14, -4], [-4, -8], [-18, -10], [10, -12], [0, 20], [18, 6]].forEach(function (p) {
+      D.fillCircle(ctx, p[0], p[1], 2, '#FFF4D2');
+    });
+    [[-16, -22, -0.5], [0, -28, 0], [16, -22, 0.5]].forEach(function (p) {
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      ctx.rotate(p[2]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#6FA35C'; ctx.fill();
+      outline(ctx, '#4F7F34', 2.5);
+      ctx.restore();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    D.ellipse(ctx, -14, 0, 8, 14, 0.3); ctx.fill();
+  };
+
   PAINTERS.water = function (ctx) {
     ground(ctx, 28, 36);
     ctx.beginPath();
@@ -3209,9 +3302,14 @@
     ctx.restore();
   };
 
-  // 杯子/容器：x,y 是容器底部中心
-  A.vessel = function (ctx, id, step, x, y, s) {
+  // 杯子/容器：x,y 是容器底部中心；o.flavor = 'jam'|'melon' 决定果酱/糖浆颜色，o.berry = 'berryRed'|'berryPink' 顶部草莓
+  A.vessel = function (ctx, id, step, x, y, s, o) {
     s = s == null ? 1 : s;
+    o = o || {};
+    var berry = o.berry || null;
+    var jamCol = o.flavor === 'melon' ? '#6FBF6A' : '#E23D4A';
+    var jamHi = o.flavor === 'melon' ? 'rgba(210,255,190,0.45)' : 'rgba(255,255,255,0.25)';
+    var liqCol = o.flavor === 'melon' ? '#6FBF6A' : '#E9576B';
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
@@ -3242,8 +3340,8 @@
         ctx.quadraticCurveTo(26, -46, 28, -16);
         ctx.quadraticCurveTo(0, -6, -28, -16);
         ctx.closePath();
-        ctx.fillStyle = '#E23D4A'; ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fillStyle = jamCol; ctx.fill();
+        ctx.fillStyle = jamHi;
         D.ellipse(ctx, -8, -30, 8, 4, -0.3); ctx.fill();
       }
       if (step >= 3) {
@@ -3251,8 +3349,8 @@
         outline(ctx, '#D8D2C6', 3.2);
         D.fillCircle(ctx, -5, -62, 5, 'rgba(255,255,255,0.9)');
       }
-      if (step >= 4) A.food(ctx, 'ludan', 0, -80, 0.3);
-      if (step >= 5) {
+      if (berry && step >= 3) A.food(ctx, berry, 0, -80, 0.3);
+      if (step >= 4) {
         ctx.save();
         ctx.translate(20, -70);
         ctx.rotate(0.45);
@@ -3280,7 +3378,7 @@
         ctx.save();
         ctx.clip();
         var hgt = step >= 3 ? 74 : 48;
-        D.fillRR(ctx, -30, 30 - hgt, 60, hgt, 8, '#6FBF6A');
+        D.fillRR(ctx, -30, 30 - hgt, 60, hgt, 8, liqCol);
         ctx.restore();
       }
       ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
@@ -3307,8 +3405,8 @@
         outline(ctx, '#D8D2C6', 3.2);
         D.fillCircle(ctx, -5, -61, 5, 'rgba(255,255,255,0.9)');
       }
-      if (step >= 5) A.food(ctx, 'ludan', 0, -78, 0.3);
-      if (step >= 6) {
+      if (berry && step >= 4) A.food(ctx, berry, 0, -78, 0.3);
+      if (step >= 5) {
         ctx.save();
         ctx.translate(16, -30);
         ctx.rotate(0.32);
@@ -3336,11 +3434,18 @@
   A.comboFood = drawCombo;
 
   A.food = function (ctx, id, x, y, s, o) {
-    if (id === 'shavedIce' || id === 'melonSoda') {
+    var pdd0 = BZ.DATA && BZ.DATA.products && BZ.DATA.products[id];
+    if (id === 'shavedIce' || id === 'melonSoda' || id === 'melonShavedIce' || id === 'strawberrySoda' || (pdd0 && pdd0.cup)) {
       var sc2 = s == null ? 1 : s;
+      var isSoda = pdd0 && pdd0.cup === 'soda';
+      var vesselId = isSoda ? 'melonSoda' : 'shavedIce';
+      var vstep = isSoda ? 5 : 4;
       ctx.save();
       ctx.globalAlpha = o && o.alpha != null ? o.alpha : 1;
-      A.vessel(ctx, id, id === 'shavedIce' ? 5 : 6, x, y + 34 * sc2, sc2);
+      A.vessel(ctx, vesselId, vstep, x, y + 34 * sc2, sc2, {
+        flavor: pdd0 && pdd0.flavor ? pdd0.flavor : 'jam',
+        berry: o && o.berry ? o.berry : null
+      });
       ctx.restore();
       return;
     }
@@ -3359,7 +3464,7 @@
       }
     }
     if (id === 'cola' && A.bgFood && A.bgFood(ctx, 'cola', x, y, s, o)) return;
-    var alias = { baozi: 'croissant', baoziRaw: 'croissantRaw', youtiao: 'biscotti', ludan: 'strawberry', doujiang: 'cappuccino' };
+    var alias = { baozi: 'croissant', baoziRaw: 'croissantRaw', youtiao: 'biscotti', ludan: 'strawberry', berryRed: 'strawberry', berryPink: 'strawberryPink', doujiang: 'cappuccino' };
     var fn = PAINTERS[alias[id]] || PAINTERS[id];
     if (!fn) {
       // 没有专属画法的产品（早餐店组合套餐）：按配方画「牛角包 + 小食」
@@ -6790,6 +6895,33 @@
     return order;
   }
 
+  // 订单条目：普通产品就是产品 id 字符串；冰淇淋店带草莓需求时写成 'pid|berryRed' / 'pid|berryPink'
+  function orderPid(entry) {
+    var s = '' + entry;
+    var i = s.indexOf('|');
+    return i < 0 ? s : s.slice(0, i);
+  }
+  function orderBerry(entry) {
+    var s = '' + entry;
+    var i = s.indexOf('|');
+    return i < 0 ? null : s.slice(i + 1);
+  }
+  function orderEntry(pid, berry) {
+    return berry ? pid + '|' + berry : pid;
+  }
+  function pickBerry(cfgBerry, rng) {
+    var keys = ['none', 'berryRed', 'berryPink'];
+    var total = 0, i;
+    for (i = 0; i < keys.length; i++) total += (cfgBerry[keys[i]] || 0);
+    if (total <= 0) return null;
+    var r = rng.range(0, total), acc = 0;
+    for (i = 0; i < keys.length; i++) {
+      acc += (cfgBerry[keys[i]] || 0);
+      if (r <= acc) return keys[i] === 'none' ? null : keys[i];
+    }
+    return null;
+  }
+
   function makeOrder(cfg, rng) {
     // 早餐店 1-5 天：固定订单模板
     if (cfg.orders) {
@@ -6824,6 +6956,13 @@
       }
       order.push(pool[idx]);
       pool.splice(idx, 1);
+    }
+    // 冰淇淋店：按天配置给每杯随机加草莓需求（none / berryRed / berryPink）
+    if (cfg.berry) {
+      for (var bi = 0; bi < order.length; bi++) {
+        var b = pickBerry(cfg.berry, rng);
+        if (b) order[bi] = orderEntry(order[bi], b);
+      }
     }
     return order;
   }
@@ -7100,7 +7239,7 @@
 
   function payCustomer(st, c) {
     var base = 0;
-    for (var i = 0; i < c.order.length; i++) base += D.products[c.order[i]].price;
+    for (var i = 0; i < c.order.length; i++) base += D.products[orderPid(c.order[i])].price + (orderBerry(c.order[i]) ? 2 : 0);
     var mult = 1 + Math.min(1.0, st.combo * 0.1);
     var basePay = Math.round(base * mult);
     var pay = basePay, bonus = 0;
@@ -7128,14 +7267,27 @@
   }
 
   // 直接交付一份成品给「最早到店且还需要它」的顾客
-  function deliverItem(st, pid) {
-    var best = null, bestIdx = -1, bestSeq = 1e9;
+  // berry：这杯成品上放的草莓（null / berryRed / berryPink）；冰淇淋店客人要草莓时须一致，没要求时加了也能收
+  function deliverItem(st, pid, berry) {
+    berry = berry || null;
+    var best = null, bestIdx = -1, bestScore = -1, bestSeq = 1e9;
+    var ice = iceMode(st);
     for (var i = 0; i < st.seats.length; i++) {
       var c = st.seats[i].cust;
       if (!c || c.leaving) continue;
       for (var k = 0; k < c.order.length; k++) {
-        if (c.order[k] === pid && !c.delivered[k] && c.seq < bestSeq) {
-          best = c; bestIdx = k; bestSeq = c.seq;
+        if (c.delivered[k]) continue;
+        var op = orderPid(c.order[k]);
+        if (op !== pid) continue;
+        var sc = 1;
+        if (ice) {
+          var ob = orderBerry(c.order[k]);
+          if (ob === berry) sc = 3;
+          else if (!ob && berry) sc = 1;
+          else continue;
+        }
+        if (sc > bestScore || (sc === bestScore && c.seq < bestSeq)) {
+          best = c; bestIdx = k; bestSeq = c.seq; bestScore = sc;
         }
       }
     }
@@ -7420,8 +7572,8 @@
   function addComponent(st, comp) {
     if (comboMode(st)) return addComboComponent(st, comp);
     if (flexBase(st)) return addFlexComponent(st, comp);
-    // 冰淇淋店：冰块只能从冰块盘舀、冰淇淋只能从出餐盘上方的冰淇淋机打
-    if (iceMode(st) && (comp === 'ice' || comp === 'gelato')) return 'nobody';
+    // 冰淇淋店：杯型/果酱/草莓单独走专用逻辑（冰块只能从冰块盘舀、冰淇淋只能从冰淇淋机打）
+    if (iceMode(st)) return addIceComponent(st, comp);
 
     // 1. 先补全正在组装、且下一步需要它的盘子
     for (var i = 0; i < st.plates.length; i++) {
@@ -7481,17 +7633,25 @@
       var c = st.seats[i].cust;
       if (!c || c.leaving) continue;
       for (var k = 0; k < c.order.length; k++) {
-        if (c.order[k] === pid && !c.delivered[k]) return true;
+        if (orderPid(c.order[k]) === pid && !c.delivered[k]) return true;
       }
     }
     return false;
   }
 
-  // 选杯型：把空杯指定给某个产品（草莓刨冰 / 蜜瓜苏打）
+  // 选杯型：把空杯指定给某个产品（普通店）；冰淇淋店则把杯子放到指定出餐盘（pid 可传杯型或产品）
   function choosePlate(st, pi, pid) {
     var plate = st.plates[pi];
     if (!plate || plate.products.length) return 'busy';
     if (!st.shop.choosePlate) return 'none';
+    if (iceMode(st)) {
+      var cupId = iceCupDef(st, pid) ? pid : (D.products[pid] && D.products[pid].cup);
+      if (!cupId) return 'none';
+      plate.recipe = cupId;
+      plate.products = [{ id: null, cup: cupId, step: 0, need: iceCupRecipe(st, cupId).length, flavor: null, berry: null }];
+      st.events.push({ type: 'choose', plate: pi, product: cupId });
+      return 'ok';
+    }
     var prod = D.products[pid];
     if (!prod) return 'none';
     plate.recipe = pid;
@@ -7500,8 +7660,33 @@
     return 'ok';
   }
 
-  // ---------------- 冰淇淋店「点杯子放盘 / 冰块盘 / 冰淇淋机冷却」专用逻辑 ----------------
+  // ---------------- 冰淇淋店「点杯子放盘 / 冰块盘 / 冰淇淋机冷却 / 可选草莓」专用逻辑 ----------------
   function iceMode(st) { return !!(st.shop && st.shop.cupKinds); }
+
+  function iceCupDef(st, cupId) {
+    var cups = st.shop.cups || [];
+    for (var i = 0; i < cups.length; i++) if (cups[i].id === cupId) return cups[i];
+    return null;
+  }
+
+  function iceCupRecipe(st, cupId) {
+    var d = iceCupDef(st, cupId);
+    return d ? d.recipe : [];
+  }
+
+  function iceResolveProduct(cupId, flavor) {
+    for (var pid in D.products) {
+      var pr = D.products[pid];
+      if (pr.cup === cupId && pr.flavor === flavor) return pid;
+    }
+    return null;
+  }
+
+  function iceGelatoIdx(st, p) {
+    var rec = iceCupRecipe(st, p.cup);
+    for (var i = 0; i < rec.length; i++) if (rec[i] === 'gelato') return i;
+    return -1;
+  }
 
   function iceMachineIdx(st) {
     for (var i = 0; i < st.stations.length; i++) if (st.stations[i].kind === 'iceMachine') return i;
@@ -7513,23 +7698,37 @@
     return -1;
   }
 
-  // 第 pi 个出餐盘下一步该加的料（空盘/已完成返回 null）
+  // 第 pi 个出餐盘下一步该加的料（空盘/已完成返回 null；'flavor' 表示果酱或蜜瓜糖浆二选一）
   function plateNextComp(st, pi) {
     var pl = st.plates[pi], p = pl ? plateProduct(pl) : null;
     if (!p || p.step >= p.need) return null;
+    if (iceMode(st)) return iceCupRecipe(st, p.cup)[p.step] || null;
     return D.products[p.id].recipe[p.step] || null;
   }
 
+  // 正在做的杯子里，下一步最需要加什么（用于提示文案）
+  function iceNextNeed(st) {
+    var best = null;
+    for (var i = 0; i < st.plates.length; i++) {
+      var p = plateProduct(st.plates[i]);
+      if (!p || p.step >= p.need) continue;
+      var next = iceCupRecipe(st, p.cup)[p.step];
+      if (next === 'ice' || next === 'flavor' || next === 'gelato') return next;
+      best = next;
+    }
+    return best;
+  }
+
   // 点右下角的刨冰杯 / 苏打杯：放到第一个空出餐盘上
-  function pickCup(st, pid) {
+  function pickCup(st, cupId) {
     if (!st.shop.choosePlate) return 'none';
-    var prod = D.products[pid];
-    if (!prod) return 'none';
+    var cup = iceCupDef(st, cupId);
+    if (!cup) return 'none';
     for (var i = 0; i < st.plates.length; i++) {
       if (!st.plates[i].products.length) {
-        st.plates[i].recipe = pid;
-        st.plates[i].products = [{ id: pid, step: 0, need: prod.recipe.length }];
-        st.events.push({ type: 'choose', plate: i, product: pid });
+        st.plates[i].recipe = cupId;
+        st.plates[i].products = [{ id: null, cup: cupId, step: 0, need: cup.recipe.length, flavor: null, berry: null }];
+        st.events.push({ type: 'choose', plate: i, product: cupId });
         return 'ok';
       }
     }
@@ -7556,6 +7755,102 @@
     for (var j = 0; j < st.plates.length; j++) if (st.plates[j].products.length) anyCup = true;
     st.events.push({ type: anyCup ? 'iceFull' : 'needCup' });
     return anyCup ? 'iceFull' : 'needCup';
+  }
+
+  // 这杯和等待订单的匹配度：3 草莓完全一致 / 2 客人没要求草莓（加不加都行） / 1 客人没要求但杯里已有草莓 / 0 不匹配
+  function iceOrderMatchScore(st, p, comp) {
+    var best = 0;
+    for (var i = 0; i < st.seats.length; i++) {
+      var c = st.seats[i].cust;
+      if (!c || c.leaving) continue;
+      for (var k = 0; k < c.order.length; k++) {
+        if (c.delivered[k]) continue;
+        var pid = orderPid(c.order[k]), ob = orderBerry(c.order[k]);
+        var pr = D.products[pid];
+        if (!pr || pr.cup !== p.cup) continue;
+        if (ob && p.berry && ob !== p.berry) continue;
+        if (p.flavor) {
+          if (pr.flavor !== p.flavor) continue;
+        } else if (comp === 'jam' || comp === 'melon') {
+          if (pr.flavor !== comp) continue;
+        }
+        var sc = ob === p.berry ? 3 : (ob && !p.berry ? 2 : (!ob && p.berry ? 1 : 2));
+        if (sc > best) best = sc;
+      }
+    }
+    return best;
+  }
+
+  // 冰淇淋店：加果酱/糖浆/苏打水/勺子/吸管（草莓单独走 addIceBerry）
+  function addIceComponent(st, comp) {
+    if (comp === 'berryRed' || comp === 'berryPink') return addIceBerry(st, comp);
+    if (comp === 'ice' || comp === 'gelato') return 'nobody';
+    var best = -1, bestScore = -1;
+    for (var i = 0; i < st.plates.length; i++) {
+      var p = plateProduct(st.plates[i]);
+      if (!p || p.step >= p.need) continue;
+      var want = iceCupRecipe(st, p.cup)[p.step];
+      var ok = (want === comp) || (want === 'flavor' && (comp === 'jam' || comp === 'melon'));
+      if (!ok) continue;
+      var sc = iceOrderMatchScore(st, p, comp);
+      if (sc > bestScore) { bestScore = sc; best = i; }
+    }
+    if (best >= 0) {
+      var bp = plateProduct(st.plates[best]);
+      if (comp === 'jam' || comp === 'melon') {
+        bp.flavor = comp;
+        bp.id = iceResolveProduct(bp.cup, comp);
+      }
+      bp.step++;
+      st.events.push({ type: 'place', plate: best, comp: comp, done: bp.step >= bp.need });
+      return 'place';
+    }
+    var hasCup = false, free = false;
+    for (var j = 0; j < st.plates.length; j++) {
+      if (st.plates[j].products.length) hasCup = true; else free = true;
+    }
+    if (!hasCup) return free ? 'needPlate' : 'noPlate';
+    return 'wrong';
+  }
+
+  // 冰淇淋店：放红草莓 / 粉草莓（必须在加完冰淇淋之后，每杯只能放一种）
+  function addIceBerry(st, comp) {
+    var best = -1, bestScore = 0, anyGelato = false, anyOpen = false;
+    for (var i = 0; i < st.plates.length; i++) {
+      var p = plateProduct(st.plates[i]);
+      if (!p || !p.id) continue;
+      var gi = iceGelatoIdx(st, p);
+      if (gi < 0 || p.step <= gi) continue; // 还没加冰淇淋
+      anyGelato = true;
+      if (p.berry) continue;                // 这杯已经有草莓了
+      anyOpen = true;
+      var sc = 1, pos = false, conflict = false;
+      for (var s = 0; s < st.seats.length; s++) {
+        var c = st.seats[s].cust;
+        if (!c || c.leaving) continue;
+        for (var k = 0; k < c.order.length; k++) {
+          if (c.delivered[k]) continue;
+          if (orderPid(c.order[k]) !== p.id) continue;
+          var ob = orderBerry(c.order[k]);
+          if (ob === comp) { sc = 4; pos = true; }
+          else if (!ob) { if (!pos) sc = Math.max(sc, 2); }
+          else conflict = true;
+        }
+      }
+      if (!pos && conflict) sc = 0;
+      if (sc > bestScore) { bestScore = sc; best = i; }
+    }
+    if (best >= 0 && bestScore >= 1) {
+      var bp = plateProduct(st.plates[best]);
+      bp.berry = comp;
+      st.events.push({ type: 'place', plate: best, comp: comp, done: bp.step >= bp.need });
+      return 'place';
+    }
+    if (anyOpen) return 'berryWrong';
+    if (anyGelato) return 'berryTaken';
+    var hasCup = false;
+    for (var j = 0; j < st.plates.length; j++) if (st.plates[j].products.length) hasCup = true;
+    return hasCup ? 'needGelato' : 'needPlate';
   }
 
   function tapStation(st, i) {
@@ -7588,7 +7883,7 @@
         st.events.push({ type: 'gelatoDone', station: i, plate: pi });
         return 'gelatoDone';
       }
-      var want = D.products[pp.id].recipe[pp.step];
+      var want = plateNextComp(st, pi);
       if (want !== 'gelato') {
         st.events.push({ type: 'notYet', comp: 'gelato', need: want, station: i, plate: pi });
         return 'notYet';
@@ -7658,7 +7953,8 @@
     }
 
     var res2 = addComponent(st, comp);
-    if (res2 === 'noPlate' || res2 === 'wrong' || res2 === 'needPlate' || res2 === 'needBase' || res2 === 'needMeat') {
+    if (res2 === 'noPlate' || res2 === 'wrong' || res2 === 'needPlate' || res2 === 'needBase' || res2 === 'needMeat'
+      || res2 === 'berryTaken' || res2 === 'berryWrong' || res2 === 'needGelato') {
       st.events.push({ type: res2, comp: comp });
       return res2;
     }
@@ -7679,6 +7975,31 @@
     if (!isComplete(plate)) {
       st.events.push({ type: 'notReady', plate: pi });
       return 'notReady';
+    }
+    // 冰淇淋店：按成品产品 + 杯上草莓去匹配客人
+    if (iceMode(st)) {
+      var ip = plateProduct(plate);
+      if (deliverItem(st, ip.id, ip.berry)) {
+        plate.products = [];
+        plate.recipe = null;
+        return 'ok';
+      }
+      var needB = null, wrongB = null;
+      for (var si = 0; si < st.seats.length; si++) {
+        var sc = st.seats[si].cust;
+        if (!sc || sc.leaving) continue;
+        for (var sk = 0; sk < sc.order.length; sk++) {
+          if (sc.delivered[sk]) continue;
+          if (orderPid(sc.order[sk]) !== ip.id) continue;
+          var ob = orderBerry(sc.order[sk]);
+          if (ob && !ip.berry && !needB) needB = ob;
+          else if (ob && ip.berry && ob !== ip.berry && !wrongB) wrongB = ob;
+        }
+      }
+      if (needB) { st.events.push({ type: 'needBerry', plate: pi, berry: needB, product: ip.id }); return 'needBerry'; }
+      if (wrongB) { st.events.push({ type: 'berryServeWrong', plate: pi, berry: wrongB, has: ip.berry, product: ip.id }); return 'berryServeWrong'; }
+      st.events.push({ type: 'noMatch', plate: pi, product: ip.id });
+      return 'noMatch';
     }
     var pid = plate.products[0].id;
     if (!deliverItem(st, pid)) {
@@ -7732,11 +8053,44 @@
     return false;
   }
 
-  // 这盘（已完成的）产品现在有没有客人要（早餐店灵活套餐盘用）
+  // 这盘（已完成的）产品现在有没有客人要（早餐店灵活套餐盘 / 冰淇淋店带草莓匹配用）
   function plateWanted(st, plate) {
     var p = plateProduct(plate);
     if (!p || p.step < p.need) return false;
+    if (iceMode(st)) {
+      if (!p.id) return false;
+      for (var i = 0; i < st.seats.length; i++) {
+        var c = st.seats[i].cust;
+        if (!c || c.leaving) continue;
+        for (var k = 0; k < c.order.length; k++) {
+          if (c.delivered[k]) continue;
+          if (orderPid(c.order[k]) !== p.id) continue;
+          var ob = orderBerry(c.order[k]);
+          if (ob === p.berry || (!ob && p.berry)) return true;
+        }
+      }
+      return false;
+    }
     return wantedItem(st, p.id);
+  }
+
+  // 冰淇淋店：这杯做完了，但客人要的草莓还没放 / 放错了 → 返回 { need, has }
+  function plateBerryHint(st, plate) {
+    var p = plateProduct(plate);
+    if (!p || !p.id || p.step < p.need) return null;
+    var need = null;
+    for (var i = 0; i < st.seats.length; i++) {
+      var c = st.seats[i].cust;
+      if (!c || c.leaving) continue;
+      for (var k = 0; k < c.order.length; k++) {
+        if (c.delivered[k]) continue;
+        if (orderPid(c.order[k]) !== p.id) continue;
+        var ob = orderBerry(c.order[k]);
+        if (ob === p.berry) return null; // 有客人正好要这杯
+        if (ob && ob !== p.berry && !need) need = ob;
+      }
+    }
+    return need ? { need: need, has: p.berry } : null;
   }
 
   // 这盘能否当作目标产品 pid 的「在建盘」：完全相同但没做完，或盘里已有底托/加料且是目标套餐的子集
@@ -7811,23 +8165,71 @@
     return map;
   }
 
-  // 冰淇淋店机器人：出餐 → 点杯子放盘 → 制冰机下冰/冰块盘舀冰 → 冰淇淋机（等冷却）→ 货架配料
+  // 冰淇淋店：把未交付订单和现有杯子做匹配，返回 { uncovered, flavor, berry }
+  // flavor/berry 记录每块盘按订单应该加的口味和草莓
+  function icePlan(st) {
+    var plates = [];
+    for (var i = 0; i < st.plates.length; i++) {
+      var p = plateProduct(st.plates[i]);
+      if (p) plates.push({ i: i, p: p, used: false });
+    }
+    var orders = [];
+    for (var s = 0; s < st.seats.length; s++) {
+      var c = st.seats[s].cust;
+      if (!c || c.leaving) continue;
+      for (var k = 0; k < c.order.length; k++) {
+        if (c.delivered[k]) continue;
+        orders.push({ seat: s, k: k, cust: c, pid: orderPid(c.order[k]), berry: orderBerry(c.order[k]), covered: false });
+      }
+    }
+    orders.sort(function (a, b) { return a.cust.seq - b.cust.seq || a.k - b.k; });
+    var plan = { uncovered: [], flavor: {}, berry: {} };
+    function tryPass(fn) {
+      for (var oi = 0; oi < orders.length; oi++) {
+        var o = orders[oi];
+        if (o.covered) continue;
+        for (var pi = 0; pi < plates.length; pi++) {
+          var pl = plates[pi];
+          if (pl.used) continue;
+          if (fn(pl.p, o)) {
+            pl.used = true; o.covered = true;
+            var opr = D.products[o.pid];
+            if (opr && !pl.p.flavor && pl.p.step < pl.p.need) plan.flavor[pl.i] = opr.flavor;
+            if (o.berry && !pl.p.berry) plan.berry[pl.i] = o.berry;
+            break;
+          }
+        }
+      }
+    }
+    // A 完成且草莓完全一致
+    tryPass(function (p, o) { return p.step >= p.need && p.id === o.pid && p.berry === o.berry; });
+    // B 完成且多加了草莓（客人没要求）
+    tryPass(function (p, o) { return p.step >= p.need && p.id === o.pid && !o.berry && p.berry; });
+    // C 在建 / 还差草莓（已定口味）
+    tryPass(function (p, o) { return p.id && p.id === o.pid && (!o.berry || !p.berry || p.berry === o.berry); });
+    // D 空杯未定口味（同杯型）
+    tryPass(function (p, o) {
+      var cup = D.products[o.pid] ? D.products[o.pid].cup : null;
+      return !p.id && p.cup === cup && (!o.berry || !p.berry || p.berry === o.berry);
+    });
+    plan.uncovered = orders.filter(function (o) { return !o.covered; });
+    return plan;
+  }
+
+  // 冰淇淋店机器人：出餐 → 点杯子放盘 → 制冰机下冰/冰块盘舀冰 → 冰淇淋机（等冷却）→ 果酱/糖浆/苏打/草莓/餐具
   function botStepIce(st) {
     if (st.over) return;
     // 1) 交付做好的杯子
     for (var i = 0; i < st.plates.length; i++) {
       if (isComplete(st.plates[i]) && plateWanted(st, st.plates[i])) { servePlate(st, i); return; }
     }
-    // 2) 选杯：给还没落盘的订单点一个杯子放到空盘
-    for (var ci = 0; ci < st.seats.length; ci++) {
-      var cc = st.seats[ci].cust;
-      if (!cc || cc.leaving) continue;
-      for (var ck = 0; ck < cc.order.length; ck++) {
-        if (cc.delivered[ck]) continue;
-        var cpid = cc.order[ck];
-        if (plateHasComplete(st, cpid) || plateBuilding(st, cpid)) continue;
-        if (pickCup(st, cpid) === 'ok') return;
-      }
+    var plan = icePlan(st);
+    // 2) 选杯：给还没杯子负责的订单点对应的杯子放到空盘
+    for (var ui = 0; ui < plan.uncovered.length; ui++) {
+      var o = plan.uncovered[ui];
+      var opr = D.products[o.pid];
+      if (!opr) continue;
+      if (pickCup(st, opr.cup) === 'ok') return;
     }
     // 3) 冰块：有杯子等冰块时，盘里有冰就舀，没冰就点制冰机
     var waitIce = -1;
@@ -7845,15 +8247,55 @@
       var mi = machineForPlate(st, gi);
       if (mi >= 0 && (st.stations[mi].cd || 0) <= 0) { tapStation(st, mi); return; }
     }
-    // 5) 货架配料：果酱 / 蜜瓜糖浆 / 苏打水 / 草莓 / 勺子 / 吸管
-    var needs = neededNow(st);
-    for (var comp in needs) {
-      if (!needs[comp] || comp === 'ice' || comp === 'gelato') continue;
-      var def = null;
-      for (var sh = 0; sh < st.shelf.length; sh++) {
-        if (st.shelf[sh].comp === comp && !st.shelf[sh].stationKind) def = st.shelf[sh];
+    // 5) 货架配料：果酱/蜜瓜糖浆（按订单口味）/ 苏打水 / 勺子 / 吸管
+    for (var pj = 0; pj < st.plates.length; pj++) {
+      var p = plateProduct(st.plates[pj]);
+      if (!p || p.step >= p.need) continue;
+      var next = iceCupRecipe(st, p.cup)[p.step];
+      if (next === 'ice' || next === 'gelato') continue;
+      var comp = next;
+      if (next === 'flavor') {
+        comp = plan.flavor[pj] || null;
+        if (!comp) {
+          for (var si = 0; si < st.seats.length && !comp; si++) {
+            var c = st.seats[si].cust;
+            if (!c || c.leaving) continue;
+            for (var k = 0; k < c.order.length; k++) {
+              if (c.delivered[k]) continue;
+              var op = orderPid(c.order[k]), ob = orderBerry(c.order[k]);
+              var pr = D.products[op];
+              if (!pr || pr.cup !== p.cup) continue;
+              if (ob && p.berry && ob !== p.berry) continue;
+              comp = pr.flavor;
+              break;
+            }
+          }
+        }
+        if (!comp) comp = 'jam';
       }
-      if (def && (st.cd[comp] || 0) <= 0) { tapShelf(st, comp); return; }
+      if (comp === 'soda' && (st.cd.soda || 0) > 0) continue;
+      if (tapShelf(st, comp) === 'ok') return;
+    }
+    // 6) 草莓：订单要求加草莓、杯子已加冰淇淋且还没放草莓
+    for (var bi = 0; bi < st.plates.length; bi++) {
+      var bp = plateProduct(st.plates[bi]);
+      if (!bp || !bp.id || bp.berry) continue;
+      var gi2 = iceGelatoIdx(st, bp);
+      if (gi2 < 0 || bp.step <= gi2) continue;
+      var wantB = plan.berry[bi] || null;
+      if (!wantB) {
+        for (var sj = 0; sj < st.seats.length && !wantB; sj++) {
+          var cj = st.seats[sj].cust;
+          if (!cj || cj.leaving) continue;
+          for (var kj = 0; kj < cj.order.length; kj++) {
+            if (cj.delivered[kj]) continue;
+            if (orderPid(cj.order[kj]) !== bp.id) continue;
+            var ob2 = orderBerry(cj.order[kj]);
+            if (ob2 && ob2 !== bp.berry) { wantB = ob2; break; }
+          }
+        }
+      }
+      if (wantB && (st.cd[wantB] || 0) <= 0 && tapShelf(st, wantB) === 'ok') return;
     }
   }
 
@@ -7934,6 +8376,13 @@
     choosePlate: choosePlate,
     pickCup: pickCup,
     tapIceBin: tapIceBin,
+    orderPid: orderPid,
+    orderBerry: orderBerry,
+    orderEntry: orderEntry,
+    iceResolveProduct: iceResolveProduct,
+    iceNextNeed: iceNextNeed,
+    plateNextComp: plateNextComp,
+    plateBerryHint: plateBerryHint,
     isComplete: isComplete,
     progressOf: progressOf,
     orderDone: orderDone,
@@ -8655,8 +9104,8 @@
     { x: 642, y: 444, w: 194, h: 112 }, { x: 844, y: 444, w: 194, h: 112 }
   ];
   var ICE_CUPS = {
-    shavedIce: { x: 1050, y: 436, w: 104, h: 108 },
-    melonSoda: { x: 1156, y: 436, w: 104, h: 108 }
+    ice: { x: 1050, y: 436, w: 104, h: 108 },
+    soda: { x: 1156, y: 436, w: 104, h: 108 }
   };
   var ICE_BOARD = { x: 228, y: 334, w: 1044, h: 224 };
 
@@ -8690,11 +9139,15 @@
 
   var CN_NUM = { 1: '一', 2: '两', 3: '三', 4: '四' };
   function orderLine(c) {
-    var groups = groupOrder(c.order);
     var parts = [];
-    for (var i = 0; i < groups.length; i++) {
-      var it = DATA.products[groups[i].id];
-      parts.push(CN_NUM[groups[i].n] + it.unit + it.name);
+    for (var i = 0; i < c.order.length; i++) {
+      var entry = c.order[i];
+      var pid = BZ.Sim && BZ.Sim.orderPid ? BZ.Sim.orderPid(entry) : entry;
+      var berry = BZ.Sim && BZ.Sim.orderBerry ? BZ.Sim.orderBerry(entry) : null;
+      var it = DATA.products[pid];
+      if (!it) continue;
+      var nm = (berry && DATA.components[berry] ? '加' + DATA.components[berry].name + '的' : '') + it.name;
+      parts.push('一' + it.unit + nm);
     }
     return '要' + parts.join('、') + '，谢谢';
   }
@@ -9369,6 +9822,18 @@
     var seen0 = S.get().seen;
     this.tutorialLines = null;
     this.tutorialKey = null;
+    this.tutorialTitle = null;
+    if (this.shopId === 'icecream' && this.dayIndex >= 3 && DATA.tutorialIceDays && DATA.tutorialIceDays[this.dayIndex]) {
+      var iceKey = 'icecreamD' + this.dayIndex;
+      if (!seen0[iceKey]) {
+        var dtut = DATA.tutorialIceDays[this.dayIndex];
+        this.tutorial = true;
+        this.tutorialLines = dtut.lines;
+        this.tutorialTitle = dtut.title;
+        this.tutorialKey = iceKey;
+        this.paused = true;
+      }
+    }
     if (this.dayIndex === 0) {
       if (this.shopId === 'breakfast' && !seen0.tutorial) {
         this.tutorial = true;
@@ -9405,7 +9870,17 @@
     if (p.recipe) {
       Sim.choosePlate(this.st, 0, p.recipe);
       var rp = this.st.plates[0].products[0];
-      if (rp) rp.step = Math.min(p.rstep || 0, rp.need);
+      if (rp) {
+        rp.step = Math.min(p.rstep || 0, rp.need);
+        if (this.st.shop.cupKinds) {
+          var rdef = DATA.products[p.recipe];
+          if (rp.step >= 2 && rp.cup) {
+            rp.flavor = (rdef && rdef.cup === rp.cup && rdef.flavor) ? rdef.flavor : (rp.cup === 'soda' ? 'melon' : 'jam');
+            rp.id = Sim.iceResolveProduct(rp.cup, rp.flavor);
+          }
+          if (p.berry) rp.berry = p.berry;
+        }
+      }
     }
     if (p.pre && this.shopId !== 'burger') { for (var pii = 0; pii < Math.min(4, p.pre); pii++) this.st.plates[pii].products = [{ id: 'baozi', step: 1, need: 1, adds: [] }]; }
     if (p.stack != null) {
@@ -9596,7 +10071,7 @@
   var PLACE_SFX = {
     baozi: 'place_baozi', bun: 'place_bun', patty: 'place_patty', lettuce: 'place_lettuce', sauce: 'place_sauce',
     fries: 'place_fries', ice: 'place_ice', gelato: 'place_gelato', jam: 'place_jam', melon: 'place_melon',
-    soda: 'place_soda', ludan: 'place_fruit', spoon: 'place_spoon', straw: 'place_straw',
+    soda: 'place_soda', ludan: 'place_fruit', berryRed: 'place_fruit', berryPink: 'place_fruit', spoon: 'place_spoon', straw: 'place_straw',
     doujiang: 'place_cup', cola: 'place_cup', youtiao: 'place_biscuit',
     jamBottle: 'place_jam', sausage: 'place_patty',
     tortilla: 'place_bun', friesBox: 'place_fries', nugget: 'place_patty', tomato: 'place_fruit', cheese: 'place_biscuit'
@@ -9706,7 +10181,22 @@
         BZ.Audio.play('err_wrong');
         var np = e.plate != null && st.plates[e.plate] ? st.plates[e.plate].products[0] : null;
         var needAdd = st.shop.baseComp && np && np.adds && np.adds.length === 0 && np.id === st.shop.baseComp && this.wantsCombo();
-        this.showToast(needAdd ? '客人要的是套餐，点小食加料再出餐' : '没有客人要这盘，双击餐盘倒掉');
+        this.showToast(needAdd ? '客人要的是套餐，点小食加料再出餐' : (this.isIceMode() ? '没有客人要这杯，双击倒掉' : '没有客人要这盘，双击餐盘倒掉'));
+      } else if (e.type === 'needBerry') {
+        BZ.Audio.play('err_soft');
+        this.showToast('客人要的是' + (DATA.components[e.berry] ? DATA.components[e.berry].name : '草莓') + '，先点它加料再出餐');
+      } else if (e.type === 'berryServeWrong') {
+        BZ.Audio.play('err_wrong');
+        this.showToast('客人要的是' + DATA.components[e.berry].name + '，这杯放的是' + DATA.components[e.has].name);
+      } else if (e.type === 'berryTaken') {
+        BZ.Audio.play('err_soft');
+        this.showToast('这杯已经加过草莓了，红草莓和粉草莓只能二选一');
+      } else if (e.type === 'berryWrong') {
+        BZ.Audio.play('err_soft');
+        this.showToast('客人要的是另一种草莓，红草莓和粉草莓不能混用');
+      } else if (e.type === 'needGelato') {
+        BZ.Audio.play('err_soft');
+        this.showToast('先加冰淇淋，再放草莓');
       } else if (e.type === 'notReady') {
         BZ.Audio.play('err_wrong');
         this.showToast('这盘还没做完');
@@ -9752,7 +10242,7 @@
         this.showToast('这杯冰淇淋已经加好了');
       } else if (e.type === 'notYet') {
         BZ.Audio.play('err_soft');
-        var needName = e.need && DATA.components[e.need] ? DATA.components[e.need].name : '前面的料';
+        var needName = e.need === 'flavor' ? '果酱或蜜瓜糖浆' : (e.need && DATA.components[e.need] ? DATA.components[e.need].name : '前面的料');
         this.showToast('还没轮到加冰淇淋，先加' + needName);
       } else if (e.type === 'needBase') {
         BZ.Audio.play('err_soft');
@@ -9771,7 +10261,17 @@
         this.showToast('先给面包片或卷饼夹肉，再加' + DATA.components[e.comp].name);
       } else if (e.type === 'wrong') {
         BZ.Audio.play('err_wrong');
-        this.showToast('配方错误：杯型和配料对不上');
+        if (this.isIceMode()) {
+          var iceNeed = Sim.iceNextNeed ? Sim.iceNextNeed(this.st) : null;
+          if (iceNeed) {
+            var iceNeedName = iceNeed === 'flavor' ? '果酱或蜜瓜糖浆' : (DATA.components[iceNeed] ? DATA.components[iceNeed].name : iceNeed);
+            this.showToast('顺序不对，先加' + iceNeedName);
+          } else {
+            this.showToast('先点右下角的杯子，放到出餐盘上');
+          }
+        } else {
+          this.showToast('配方错误：杯型和配料对不上');
+        }
       } else if (e.type === 'needRaw') {
         BZ.Audio.play('err_soft');
         this.showToast('先点下面的生料，放进灶台');
@@ -10322,8 +10822,7 @@
     // 有杯子等冰：冰块盘呼吸提示
     var waitIce = false;
     for (var pi = 0; pi < st.plates.length; pi++) {
-      var p = st.plates[pi].products[0];
-      if (p && p.step < p.need && DATA.products[p.id].recipe[p.step] === 'ice') { waitIce = true; break; }
+      if (Sim.plateNextComp(this.st, pi) === 'ice') { waitIce = true; break; }
     }
     if (waitIce && n > 0) {
       var pr = 0.55 + 0.45 * Math.sin(t * 7);
@@ -10351,7 +10850,7 @@
     var st = this.st, t = this.t;
     var cups = st.shop.cups || [];
     for (var i = 0; i < cups.length; i++) {
-      var def = cups[i], r = ICE_CUPS[def.pid];
+      var def = cups[i], r = ICE_CUPS[def.id];
       if (!r) continue;
       var cx = r.x + r.w / 2;
       var bob = Math.sin(t * 2.2 + i * 1.3) * 1.2;
@@ -10360,17 +10859,17 @@
       D.ellipse(ctx, cx, r.y + r.h - 20, 38, 11); ctx.fillStyle = '#FFF9EE'; ctx.fill();
       ctx.strokeStyle = 'rgba(120,80,45,0.55)'; ctx.lineWidth = 2; ctx.stroke();
       // 叠放的杯子（后面一个略小）
-      A.vessel(ctx, def.pid, 0, cx - 10, r.y + r.h - 42 + bob, 0.46);
-      A.vessel(ctx, def.pid, 0, cx + 6, r.y + r.h - 27 + bob, 0.54);
+      A.vessel(ctx, def.vessel, 0, cx - 10, r.y + r.h - 42 + bob, 0.46);
+      A.vessel(ctx, def.vessel, 0, cx + 6, r.y + r.h - 27 + bob, 0.54);
       // 名称 + 提示
       drawPillTag(ctx, def.name, cx, r.y - 4, 14, '#FFF7E6', '#4B2E1A');
       D.text(ctx, '点击放盘', cx, r.y + r.h + 4, { size: 12, color: '#FFE9C6', stroke: 'rgba(56,30,12,0.88)', sw: 3.2 });
-      (function (pid) {
+      (function (cupId) {
         this.hit(r.x, r.y, r.w, r.h, function () {
           if (this.phase !== 'play' || this.paused) return;
-          Sim.pickCup(this.st, pid);
+          Sim.pickCup(this.st, cupId);
         });
-      }).call(this, def.pid);
+      }).call(this, def.id);
     }
   };
 
@@ -10381,6 +10880,8 @@
     var plate = st.plates[i];
     var prod = plate.products[0] || null;
     var complete = Sim.isComplete(plate);
+    var wanted = complete && Sim.plateWanted(st, plate);
+    var berryHint = (complete && !wanted && Sim.plateBerryHint) ? Sim.plateBerryHint(st, plate) : null;
     var fx = this.plateFx[i] || { drop: 0, shake: 0, flash: 0 };
     var cx = r.x + r.w / 2;
     var surfY = r.y + 80;              // 盘面中心
@@ -10395,7 +10896,7 @@
     var pout = pouring ? BZ.clamp(pour.t / pour.dur, 0, 1) : 1;
 
     // 可出餐：盘底暖光
-    if (complete) {
+    if (wanted) {
       ctx.save();
       var pulse = 0.6 + 0.4 * Math.sin(t * 6);
       var gr = ctx.createRadialGradient(cx, cupY - 8, 6, cx, cupY - 8, 86);
@@ -10424,7 +10925,8 @@
       ctx.scale(dropS, dropS);
       ctx.translate(-cx, -cupY);
       var showStep = pouring ? Math.max(0, prod.step - 1) : prod.step;
-      A.vessel(ctx, prod.id, showStep, cx, cupY, cupS);
+      var vesselId = prod.cup === 'soda' ? 'melonSoda' : 'shavedIce';
+      A.vessel(ctx, vesselId, showStep, cx, cupY, cupS, { flavor: prod.flavor, berry: prod.berry });
       if (pouring) {
         // 杯中逐渐堆起的冰淇淋
         var gr2 = 4 + 5.6 * pout;
@@ -10447,7 +10949,7 @@
       ctx.restore();
     }
 
-    if (complete) {
+    if (wanted) {
       // 盘底外沿的绿色出餐药丸（不遮挡杯子和上方的冰淇淋机）
       var pw = 86, ph = 22, py = surfY + 7;
       ctx.save();
@@ -10457,6 +10959,15 @@
       D.strokeRR(ctx, cx - pw / 2, py, pw, ph, ph / 2, '#FFF9EC', 2);
       D.check(ctx, cx - pw / 2 + 15, py + ph / 2, 11, '#FFF9EC', 2.4);
       D.text(ctx, '点我出餐', cx + 8, py + ph / 2 + 1, { size: 13, color: '#FFF9EC' });
+    } else if (berryHint) {
+      // 做完了但客人要的草莓还没放 / 放错了
+      var bname = DATA.components[berryHint.need] ? DATA.components[berryHint.need].name : '草莓';
+      var txt = berryHint.has ? ('要' + bname) : ('还差' + bname);
+      var pw2 = berryHint.has ? 82 : 92, ph2 = 22, py2 = surfY + 7;
+      D.fillRR(ctx, cx - pw2 / 2, py2, pw2, ph2, ph2 / 2, 'rgba(217,123,43,0.96)');
+      D.strokeRR(ctx, cx - pw2 / 2, py2, pw2, ph2, ph2 / 2, '#FFF9EC', 2);
+      A.food(ctx, berryHint.need, cx - pw2 / 2 + 15, py2 + ph2 / 2 + 1, 0.22, { shadow: false });
+      D.text(ctx, txt, cx + 7, py2 + ph2 / 2 + 1, { size: 13, color: '#FFF9EC' });
     }
 
     (function (idx) {
@@ -11324,7 +11835,11 @@
   DayScene.prototype.drawOrderCard = function (ctx, c, x, y) {
     var n = c.order.length;
     var w = 116;
-    var rowH = n <= 2 ? 54 : (n === 3 ? 46 : 38);
+    // 带草莓需求的订单：每行顶部留出草莓标签的位置，行高加高一点，避免勺子/吸管压住标签
+    var hasBerry = false;
+    for (var hb = 0; hb < n; hb++) if (Sim.orderBerry && Sim.orderBerry(c.order[hb])) { hasBerry = true; break; }
+    var baseRowH = n <= 2 ? 54 : (n === 3 ? 46 : 38);
+    var rowH = baseRowH + (hasBerry ? (n <= 2 ? 18 : 12) : 0);
     var pad = 7;
     var h = n * rowH + pad * 2;
     D.panel(ctx, x, y, w, h, { r: 16, fill: '#FFFDF6', shadowBlur: 10, shadowY: 5, highlight: false });
@@ -11348,18 +11863,39 @@
       var ty = y + pad + i * rowH;
       var ry = ty + rowH / 2;
       var done = c.delivered[i];
-      var pid = c.order[i];
+      var entry = c.order[i];
+      var pid = Sim.orderPid ? Sim.orderPid(entry) : entry;
+      var berry = Sim.orderBerry ? Sim.orderBerry(entry) : null;
       var pdef = DATA.products[pid];
       var rec0 = pdef && pdef.recipe && pdef.recipe[0];
       var burgerDish = rec0 === 'bun' || rec0 === 'tortilla' || rec0 === 'friesBox';
       var combo = (pid !== 'baozi' && rec0 === 'baozi' && pdef.recipe.length > 1) || burgerDish;
       // 每行浅色托盘底
       D.fillRR(ctx, contentX, ty + 3, contentW, rowH - 6, 10, done ? 'rgba(111,191,74,0.14)' : 'rgba(244,238,226,0.85)');
+      if (berry) {
+        // 冰淇淋店：顶部标出要红草莓还是粉草莓
+        var isPink = berry === 'berryPink';
+        var btxt = DATA.components[berry] ? DATA.components[berry].name : berry;
+        var bigTag = n <= 2;
+        var btw = bigTag ? 46 : 38, bh = bigTag ? 14 : 12;
+        var bx0 = iconCx - btw / 2, by0 = ty + 4;
+        D.fillRR(ctx, bx0, by0, btw, bh, bh / 2, done ? 'rgba(160,150,140,0.5)' : (isPink ? '#FF8FB4' : '#E4574F'));
+        D.strokeRR(ctx, bx0, by0, btw, bh, bh / 2, isPink ? '#B34B76' : '#9E2F2A', 1.6);
+        D.text(ctx, btxt, iconCx, by0 + bh / 2 + 0.5, { size: bigTag ? 10 : 8.5, color: isPink ? '#5E2140' : '#FFF6EC', alpha: done ? 0.6 : 1 });
+      }
       if (this.isBfAi() && A.bfFood) {
         A.bfFood(ctx, pid, iconCx, ry + 1, (combo ? 0.54 : 0.46) * k, { alpha: done ? 0.32 : 1, shadow: false });
       } else if (this.isBgAi() && A.bgFoodReady && A.bgFoodReady()) {
         var bgs = (rec0 === 'tortilla') ? 0.62 * k : ((burgerDish || pid === 'cola') ? 0.56 * k : 0.50 * k);
         A.food(ctx, pid, iconCx, ry + 2, bgs, { alpha: done ? 0.32 : 1, shadow: false });
+      } else if (berry) {
+        // 冰淇淋店：整杯缩到草莓标签下方，按杯型实际高度计算缩放，保证勺/吸管不压标签、杯底不越出行
+        var berryTopOff = n <= 2 ? 22 : 18;
+        var isSodaIcon = pdef && pdef.cup === 'soda';
+        var avail = rowH - berryTopOff - 3;
+        var bs = avail / (isSodaIcon ? 140 : 144);
+        var bBot = (isSodaIcon ? 83 : 68) * bs;
+        A.food(ctx, pid, iconCx, ty + rowH - 3 - bBot, bs, { alpha: done ? 0.32 : 1, shadow: false });
       } else {
         A.food(ctx, pid, iconCx, ry + 1, (burgerDish ? 0.68 : (combo ? 0.62 : 0.50)) * k, { alpha: done ? 0.32 : 1 });
       }
@@ -11656,7 +12192,7 @@
     ctx.fillStyle = 'rgba(30,18,10,0.58)';
     ctx.fillRect(0, 0, BZ.W, BZ.H);
     D.panel(ctx, 240, 96, 800, 510, { r: 26 });
-    D.text(ctx, '开张前，记住这五句', 640, 150, { size: 28, color: '#4B3527' });
+    D.text(ctx, this.tutorialTitle || '开张前，记住这五句', 640, 150, { size: 28, color: '#4B3527' });
     var lines = this.tutorialLines || DATA.tutorial;
     for (var i = 0; i < lines.length; i++) {
       D.fillCircle(ctx, 300, 208 + i * 62, 17, '#FFE7A8');
@@ -12252,8 +12788,14 @@
     for (var ci = 0; ci < BZ.CARDS.list.length; ci++) save.cards[BZ.CARDS.list[ci].id] = 1;
   }
   if (q.get('own') === 'none') save.cards = {};
-  if (q.get('tut') === '1') { save.seen.tutorial = false; save.seen.icecream = false; save.seen.burger = false; }
-  else if (shot) { save.seen.tutorial = true; save.seen.icecream = true; save.seen.burger = true; }
+  if (q.get('tut') === '1') {
+    save.seen.tutorial = false; save.seen.icecream = false; save.seen.burger = false;
+    for (var td6 = 3; td6 <= 5; td6++) save.seen['icecreamD' + td6] = false;
+  }
+  else if (shot) {
+    save.seen.tutorial = true; save.seen.icecream = true; save.seen.burger = true;
+    for (var td7 = 3; td7 <= 5; td7++) save.seen['icecreamD' + td7] = true;
+  }
 
   if (shot === 'day' || shot === 'result') {
     var day = Math.max(0, (parseInt(q.get('day') || '1', 10) || 1) - 1);
@@ -12270,6 +12812,8 @@
       pre: q.get('pre') ? parseInt(q.get('pre'), 10) : 0,
       recipe: q.get('recipe') || null,
       rstep: q.get('rstep') ? parseInt(q.get('rstep'), 10) : 0,
+      berry: q.get('berry') || null,
+      icebin: q.get('icebin') != null ? parseInt(q.get('icebin'), 10) : null,
       dbg: q.get('dbg') || null,
       finish: shot === 'result'
     });
