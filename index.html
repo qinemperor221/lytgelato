@@ -13222,22 +13222,10 @@
 
   // ------------------------------------------------------------ 地图（等距小镇 + 书册面板，参照参考图）
   var BOOK = { x: 252, y: 56, lh: 386, rh: 392, h: 602 };
-  // 关卡格坐标收进新书册左页米黄内页（x 342..592）
-  var MEDALS = [
-    [374, 196], [467, 196], [560, 196],
-    [399, 290], [467, 290], [535, 290],
-    [467, 384]
-  ];
-  // 10 天关卡：4 + 3 + 3 三行排布
-  var MEDALS10 = [
-    [374, 202], [436, 202], [498, 202], [560, 202],
-    [399, 288], [467, 288], [535, 288],
-    [399, 374], [467, 374], [535, 374]
-  ];
-  function medalPositions(n) {
-    if (n <= MEDALS.length) return MEDALS;
-    return MEDALS10;
-  }
+  // 关卡格：每行 3 个大图标，超出左页高度可上下滑动
+  var LEVEL_COL_X = [376, 467, 558];
+  var LEVEL_TILE = 80;
+  var LEVEL_PITCH = 96;
 
   function ribbon(ctx, x, y, w, h, label, size) {
     var ribImg = A.IMG_UI && A.IMG_UI['ui-ribbon'];
@@ -13329,31 +13317,35 @@
 
   function medalStar(ctx, x, y, earned, open, selected) {
     var ui = A.IMG_UI || {};
+    var half = LEVEL_TILE / 2;
+    // 大号关卡底板（参照参考图，每行 3 个）
+    D.fillRR(ctx, x - half, y - half, LEVEL_TILE, LEVEL_TILE, 14, open ? '#FFF2D2' : '#F1EDE4');
+    D.strokeRR(ctx, x - half, y - half, LEVEL_TILE, LEVEL_TILE, 14, open ? '#E2AE5A' : '#C8C2B6', 2.6);
     var badge = ui['ui-mcdonald'];
     if (badge) {
       // 关卡主图标：麦当劳纸袋；未解锁灰化＋锁
       ctx.save();
-      if (!open) ctx.globalAlpha = 0.55;
-      ctx.drawImage(badge, x - 28, y - 28, 56, 56);
+      if (!open) ctx.globalAlpha = 0.5;
+      ctx.drawImage(badge, x - 32, y - 30, 64, 64);
       if (!open) {
         ctx.globalAlpha = 1;
         ctx.fillStyle = 'rgba(150,145,138,0.32)';
-        ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
-        if (ui['ui-lock']) ctx.drawImage(ui['ui-lock'], x - 13, y - 13, 26, 26);
-        else D.lock(ctx, x, y + 1, 18, '#7E7B76');
+        ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
+        if (ui['ui-lock']) ctx.drawImage(ui['ui-lock'], x - 15, y - 15, 30, 30);
+        else D.lock(ctx, x, y + 1, 20, '#7E7B76');
       }
       ctx.restore();
       // 上方 3 颗过关星：已得金星 ui-level-star，未得灰星 ui-lock-coin
       var starOn = ui['ui-level-star'], starOff = ui['ui-lock-coin'];
-      var ss = 13, gap = 15, sy = y - 31;
+      var ss = 15, gap = 17, sy = y - 34;
       if (starOn && starOff) {
         for (var k = 0; k < 3; k++) {
           ctx.drawImage(k < earned ? starOn : starOff, x + (k - 1) * gap - ss / 2, sy - ss / 2, ss, ss);
         }
       } else {
-        for (var k2 = 0; k2 < 3; k2++) D.star(ctx, x - 15 + k2 * 15, sy, 6, k2 < earned ? '#FFF0B0' : '#B9B7B2', '#C97A21', 1.8);
+        for (var k2 = 0; k2 < 3; k2++) D.star(ctx, x - 17 + k2 * 17, sy, 7, k2 < earned ? '#FFF0B0' : '#B9B7B2', '#C97A21', 1.8);
       }
-      if (selected && ui['ui-level-select']) ctx.drawImage(ui['ui-level-select'], x - 36, y - 36, 72, 72);
+      if (selected && ui['ui-level-select']) ctx.drawImage(ui['ui-level-select'], x - 42, y - 42, 84, 84);
       return;
     }
     if (ui['ui-level-star']) {
@@ -13398,6 +13390,7 @@
     this.open = -1; this.openT = 0;
     this.upg = false; this.upgT = 0;
     this.startBtnT = -1; this.startBtnGo = null;
+    this.levelScroll = 0;
   }
   MapScene.prototype = Object.create(Base.prototype);
   MapScene.prototype.enter = function () {
@@ -13405,6 +13398,7 @@
     this.open = -1; this.openT = 0;
     this.upg = false; this.upgT = 0;
     this.startBtnT = -1; this.startBtnGo = null;
+    this.levelScroll = 0;
     BZ.Audio.bgm('cn');
   };
   MapScene.prototype.update = function (dt) {
@@ -13431,7 +13425,19 @@
       return;
     }
     BZ.Audio.play('pop');
-    this.open = index; this.openT = 0; this.upg = false;
+    this.open = index; this.openT = 0; this.upg = false; this.levelScroll = 0;
+  };
+  // 左页关卡列表上下滑动
+  MapScene.prototype.levelViewport = function () {
+    var top = BOOK.y + 116, bot = BOOK.y + BOOK.h - 184 - 12;
+    var rows = Math.ceil(DATA.shops[this.open].days.length / 3);
+    return { top: top, bot: bot, max: Math.max(0, rows * LEVEL_PITCH - (bot - top)), rows: rows };
+  };
+  MapScene.prototype.onDrag = function (x, y, _dx, dy) {
+    if (this.open < 0) return;
+    var vp = this.levelViewport();
+    if (y < vp.top || y > vp.bot || x < BOOK.x + 70 || x > BOOK.x + BOOK.lh) return;
+    this.levelScroll = BZ.clamp((this.levelScroll || 0) - dy, 0, vp.max);
   };
   MapScene.prototype.closeShop = function () {
     if (this.open < 0) return;
@@ -13665,20 +13671,45 @@
     ribbon(ctx, X + 30, Y + 18, LH - 60, 54, shop.name, 27);
     D.text(ctx, '关卡', LP0 + 18, Y + 94, { size: 16, align: 'left', color: '#A97642' });
     D.text(ctx, S.shopStars(shop.id) + ' / ' + (shop.days.length * 3) + ' 星', LP1 - 16, Y + 95, { size: 15, align: 'right', color: '#A97642' });
-    var mpos = medalPositions(shop.days.length);
-    for (var d = 0; d < shop.days.length && d < mpos.length; d++) {
-      var m = mpos[d], open = d === 0 || (stars[d - 1] || 0) > 0;
+    var gridTop = Y + 116, gridBot = Y + H - 184 - 12;
+    var viewH = gridBot - gridTop;
+    var rows = Math.ceil(shop.days.length / 3);
+    var maxScroll = Math.max(0, rows * LEVEL_PITCH - viewH);
+    this.levelScroll = BZ.clamp(this.levelScroll || 0, 0, maxScroll);
+    var scrollY = this.levelScroll;
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(LP0 - 4, gridTop, LP1 - LP0 + 8, viewH); ctx.clip();
+    for (var d = 0; d < shop.days.length; d++) {
+      var col = d % 3, row = Math.floor(d / 3);
+      var cx = LEVEL_COL_X[col];
+      var cy = gridTop + 40 + row * LEVEL_PITCH - scrollY;
+      if (cy + LEVEL_TILE / 2 < gridTop || cy - LEVEL_TILE / 2 > gridBot) continue;
+      var open = d === 0 || (stars[d - 1] || 0) > 0;
       var earned = stars[d] || 0;
-      medalStar(ctx, m[0], m[1], earned, open, open && d === nd);
-      D.fillCircle(ctx, m[0] + 20, m[1] + 20, 13, open ? '#D6453D' : '#A9A6A0');
-      D.circle(ctx, m[0] + 20, m[1] + 20, 13); ctx.strokeStyle = '#FFF6E8'; ctx.lineWidth = 2.2; ctx.stroke();
-      D.text(ctx, '' + (d + 1), m[0] + 20, m[1] + 21, { size: 13, color: '#FFFFFF' });
-      (function (di, isOpen) {
-        self.ohit(m[0] - 34, m[1] - 34, 68, 68, function () {
-          if (isOpen) self.startDay(index, di);
-          else { BZ.Audio.play('err_soft'); self.showToast('先通过第 ' + di + ' 天'); }
-        });
-      })(d, open);
+      medalStar(ctx, cx, cy, earned, open, open && d === nd);
+      D.fillCircle(ctx, cx + 28, cy + 27, 15, open ? '#D6453D' : '#A9A6A0');
+      D.circle(ctx, cx + 28, cy + 27, 15); ctx.strokeStyle = '#FFF6E8'; ctx.lineWidth = 2.4; ctx.stroke();
+      D.text(ctx, '' + (d + 1), cx + 28, cy + 28, { size: 15, color: '#FFFFFF' });
+      if (cy - LEVEL_TILE / 2 >= gridTop - 2 && cy + LEVEL_TILE / 2 <= gridBot + 2) {
+        (function (di, isOpen, hx, hy) {
+          self.ohit(hx - LEVEL_TILE / 2, hy - LEVEL_TILE / 2, LEVEL_TILE, LEVEL_TILE, function () {
+            if (isOpen) self.startDay(index, di);
+            else { BZ.Audio.play('err_soft'); self.showToast('先通过第 ' + di + ' 天'); }
+          });
+        })(d, open, cx, cy);
+      }
+    }
+    ctx.restore();
+
+    if (maxScroll > 0) {
+      var trackX = LP1 + 8, trackH = viewH - 16;
+      D.fillRR(ctx, trackX, gridTop + 8, 5, trackH, 3, 'rgba(180,145,95,0.28)');
+      var thumbH = Math.max(36, trackH * viewH / (rows * LEVEL_PITCH));
+      var thumbY = gridTop + 8 + (trackH - thumbH) * (scrollY / maxScroll);
+      D.fillRR(ctx, trackX, thumbY, 5, thumbH, 3, '#C98A3A');
+      D.text(ctx, '▲', trackX + 2, gridTop + 2, { size: 9, color: '#B4874E' });
+      D.text(ctx, '▼', trackX + 2, gridBot + 2, { size: 9, color: '#B4874E' });
     }
     // 左页底部材料：收进内页并上移，避免压到书页下卷边
     var my = Y + H - 184;
@@ -17368,6 +17399,9 @@
     },
     onDown: function (x, y) {
       if (this.scene) this.scene.onDown(x, y);
+    },
+    onDrag: function (x, y, dx, dy) {
+      if (this.scene && this.scene.onDrag) this.scene.onDrag(x, y, dx, dy);
     }
   };
 })(window.BZ = window.BZ || {});
@@ -17501,27 +17535,42 @@
     };
   }
 
-  var downAt = null;
+  var downAt = null, dragLast = null, dragged = false;
   canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     BZ.Audio.unlock();
     BZ.Audio.unlockVoice();
     downAt = localPoint(e);
+    dragLast = downAt;
+    dragged = false;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragLast) return;
+    var p = localPoint(e);
+    if (downAt && BZ.dist(p.x, p.y, downAt.x, downAt.y) > 10) dragged = true;
+    if (dragged && BZ.App.onDrag) BZ.App.onDrag(p.x, p.y, p.x - dragLast.x, p.y - dragLast.y);
+    dragLast = p;
   });
   canvas.addEventListener('pointerup', function (e) {
     e.preventDefault();
     if (!downAt) return;
     var p = localPoint(e);
-    if (BZ.dist(p.x, p.y, downAt.x, downAt.y) < 60) {
+    if (!dragged && BZ.dist(p.x, p.y, downAt.x, downAt.y) < 60) {
       // 任何点击动作都有统一音效与按钮回弹特效（控件自身附加音由各处理器叠加）
       BZ.Audio.play('click');
       if (BZ.UI && BZ.UI.tap) BZ.UI.tap(p.x, p.y);
       BZ.App.onDown(p.x, p.y);
     }
     autoFullscreen();
-    downAt = null;
+    downAt = null; dragLast = null; dragged = false;
   });
-  canvas.addEventListener('pointercancel', function () { downAt = null; });
+  canvas.addEventListener('pointercancel', function () { downAt = null; dragLast = null; dragged = false; });
+  canvas.addEventListener('wheel', function (e) {
+    if (!BZ.App.onDrag) return;
+    e.preventDefault();
+    var p = localPoint(e);
+    BZ.App.onDrag(p.x, p.y, 0, -e.deltaY * 0.45);
+  }, { passive: false });
 
   var last = performance.now();
   function frame(now) {
