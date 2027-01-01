@@ -1201,16 +1201,17 @@
   <script>
 /* src/cloud-config.js */
 /* 今日开张 — 云端账号配置
- * 这两个值都是公开配置（匿名公钥），可安全写进前端；真正的权限由服务端 RLS 控制。
- * 不填写时游戏以「本机存档 + 存档码」模式运行，不会假装已接入云端。
- * 构建时可用环境变量注入：BZ_SUPABASE_URL / BZ_SUPABASE_ANON_KEY
+ * 已内置正式 Supabase 项目的公开配置（publishable key 可安全写进前端，权限由服务端 RLS 控制），
+ * 玩家打开游戏即可直接注册/登录并同步进度，无需在每台设备上手动填写 URL 与公钥。
+ * 构建时可用环境变量 BZ_SUPABASE_URL / BZ_SUPABASE_ANON_KEY 覆盖默认值。
+ * 若清空两项，游戏会退回「本机存档 + 存档码」模式，不会假装已接入云端。
  */
 (function (BZ) {
   'use strict';
   BZ.CLOUD_CONFIG = {
     provider: 'supabase',
-    url: '',
-    anonKey: '',
+    url: 'https://wpfvacvmzkdqqghbfnuc.supabase.co',
+    anonKey: 'sb_publishable_tOz5_oxAIEqzVESUcj69Nw_8UNEgwBo',
     site: 'https://www.lytgelato.com'
   };
 })(window.BZ = window.BZ || {});
@@ -12401,16 +12402,11 @@
       '<button type="button" class="alt" data-act="close">游客继续</button></div>',
       '</form>',
       '<div id="acctMsg" class="' + (msgText ? 'on ' : '') + msgKind + '">' + esc(msgText) + '</div>',
-      st.configured ? '' : '<div id="acctNote">云端账号服务尚未接入，当前进度保存在本机。可先用下方「存档码」在设备间搬运进度，接入云端后即可自动同步。</div>' +
+      st.configured ? '' : '<div id="acctNote">云端账号服务尚未接入，当前进度保存在本机。可先用下方「存档码」在设备间搬运进度。</div>' +
         '<div style="margin-top:10px"><div class="acctMini">本机存档码（不含账号，仅作备份/搬运）</div>' +
         '<div class="acctBtns"><button type="button" class="alt" data-act="export">生成存档码</button>' +
         '<button type="button" class="alt" data-act="import">导入存档码</button></div>' +
-        '<div class="acctRow" style="margin-top:4px"><textarea id="acctCode" rows="1" placeholder="点「生成存档码」后复制，或粘贴存档码后点「导入存档码」"></textarea></div></div>' +
-        '<div style="margin-top:6px;border-top:1px dashed #D6B98A;padding-top:6px">' +
-        '<div class="acctMini">配置云端（Supabase 项目 URL 与 anon public key，填一次即可启用账号）</div>' +
-        '<div class="acctRow"><label>Supabase URL</label><input id="cfgUrl" type="url" placeholder="https://xxxx.supabase.co"></div>' +
-        '<div class="acctRow"><label>anon public key</label><input id="cfgKey" type="text" placeholder="eyJ..."></div>' +
-        '<div class="acctBtns"><button type="button" class="alt" data-act="cfg">保存并启用云端</button></div></div>'
+        '<div class="acctRow" style="margin-top:4px"><textarea id="acctCode" rows="1" placeholder="点「生成存档码」后复制，或粘贴存档码后点「导入存档码」"></textarea></div></div>'
     ].join('');
   }
 
@@ -12487,14 +12483,6 @@
         var act = e.currentTarget.getAttribute('data-act');
         BZ.Audio.play('click');
         if (act === 'close') { close(); return; }
-        if (act === 'cfg') {
-          try {
-            BZ.Account.setCloudConfig(root.querySelector('#cfgUrl').value, root.querySelector('#cfgKey').value);
-            msgText = '云端已启用，现在可以注册或登录并同步进度'; msgKind = '';
-            render();
-          } catch (err) { setMsg(err.message || '配置无效', true); }
-          return;
-        }
         if (act === 'export') {
           try {
             var code = BZ.Account.exportCode();
