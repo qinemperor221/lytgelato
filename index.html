@@ -1802,31 +1802,31 @@
       ],
       days: [
         // 第 1 天：单点牛角包 / 单点卡布奇诺
-        { duration: 100, count: 9, gap: [8.0, 10.0], patience: [36, 44],
+        { duration: 60, count: 14, gap: [5.2, 6.2], patience: [36, 42],
           orders: [{ items: ['baozi'], w: 1 }, { items: ['doujiang'], w: 1 }],
-          stars: [6, 8, 9], seed: 1201 },
+          stars: [4, 7, 9], seed: 1201 },
         // 第 2 天：单点，或同时点牛角包 + 卡布奇诺
-        { duration: 110, count: 14, gap: [6.2, 7.6], patience: [28, 34],
+        { duration: 60, count: 15, gap: [4.6, 5.5], patience: [35, 41],
           orders: [{ items: ['baozi'], w: 2 }, { items: ['doujiang'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }],
-          stars: [10, 12, 14], seed: 1202 },
+          stars: [6, 10, 12], seed: 1202 },
         // 第 3 天：加入饼干（牛角包 + 饼干绑定套餐）
-        { duration: 120, count: 20, gap: [5.2, 6.4], patience: [20, 28],
+        { duration: 60, count: 18, gap: [3.8, 4.6], patience: [32, 38],
           orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziBiscotti'], w: 3 }],
-          stars: [13, 16, 19], seed: 1203 },
+          stars: [7, 11, 14], seed: 1203 },
         // 第 4 天：加入草莓（新增 牛角包 + 饼干 + 草莓 套餐）
-        { duration: 120, count: 22, gap: [4.8, 6.0], patience: [19, 26],
+        { duration: 60, count: 19, gap: [3.6, 4.4], patience: [31, 37],
           orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziBiscotti'], w: 3 }, { items: ['baoziBiscottiLudan'], w: 3 }],
-          stars: [14, 18, 20], seed: 1204 },
+          stars: [7, 12, 14], seed: 1204 },
         // 第 5 天：加入果酱 / 烤肠（组合只出 牛角包+果酱 / 牛角包+烤肠 / 牛角包+果酱+烤肠）
-        { duration: 125, count: 25, gap: [4.4, 5.5], patience: [17, 24],
+        { duration: 60, count: 20, gap: [3.5, 4.2], patience: [30, 36],
           orders: [{ items: ['doujiang'], w: 2 }, { items: ['baozi'], w: 2 }, { items: ['baozi', 'doujiang'], w: 2 }, { items: ['baoziJam'], w: 3 }, { items: ['baozisausage'], w: 3 }, { items: ['baoziJamSausage'], w: 3 }],
-          stars: [16, 20, 23], seed: 1205 },
+          stars: [7, 12, 14], seed: 1205 },
         // 第 6-10 天：套餐随机搭配（果酱/草莓二选一，饼干/烤肠二选一），可多份套餐 + 卡布奇诺，客流递增
-        { duration: 130, count: 26, gap: [4.0, 5.0], patience: [16, 23], mix: { maxCombos: 2, p2: 0.35, cupChance: 0.35 }, stars: [15, 19, 22], seed: 1206 },
-        { duration: 135, count: 28, gap: [3.8, 4.8], patience: [15, 22], mix: { maxCombos: 2, p2: 0.42, cupChance: 0.40 }, stars: [16, 20, 23], seed: 1207 },
-        { duration: 140, count: 29, gap: [3.8, 4.8], patience: [15, 22], mix: { maxCombos: 2, p2: 0.48, cupChance: 0.42 }, stars: [16, 20, 24], seed: 1208 },
-        { duration: 145, count: 31, gap: [3.6, 4.6], patience: [14, 21], mix: { maxCombos: 2, p2: 0.52, cupChance: 0.46, cup2Chance: 0.08 }, stars: [17, 21, 25], seed: 1209 },
-        { duration: 150, count: 33, gap: [3.5, 4.5], patience: [13, 20], mix: { maxCombos: 3, p2: 0.52, p3: 0.06, cupChance: 0.50, cup2Chance: 0.10 }, stars: [18, 22, 26], seed: 1210 }
+        { duration: 60, count: 21, gap: [3.4, 4.1], patience: [29, 35], mix: { maxCombos: 2, p2: 0.35, cupChance: 0.35 }, stars: [9, 15, 19], seed: 1206 },
+        { duration: 60, count: 22, gap: [3.3, 4.0], patience: [28, 34], mix: { maxCombos: 2, p2: 0.42, cupChance: 0.40 }, stars: [10, 16, 21], seed: 1207 },
+        { duration: 60, count: 23, gap: [3.2, 3.9], patience: [27, 33], mix: { maxCombos: 2, p2: 0.48, cupChance: 0.42 }, stars: [10, 17, 21], seed: 1208 },
+        { duration: 60, count: 24, gap: [3.1, 3.8], patience: [26, 32], mix: { maxCombos: 2, p2: 0.52, cupChance: 0.46, cup2Chance: 0.08 }, stars: [11, 18, 22], seed: 1209 },
+        { duration: 60, count: 25, gap: [3.0, 3.7], patience: [25, 31], mix: { maxCombos: 3, p2: 0.52, p3: 0.06, cupChance: 0.50, cup2Chance: 0.10 }, stars: [11, 18, 21], seed: 1210 }
       ]
     },
     {
@@ -1863,59 +1863,59 @@
       ],
       days: [
         // 第 1 关：只做汉堡和鸡肉卷
-        { duration: 105, count: 12, gap: [7.6, 9.0], patience: [40, 48],
+        { duration: 60, count: 14, gap: [5.4, 6.4], patience: [38, 44],
           orders: [{ items: ['burger'], w: 4 }, { items: ['wrap'], w: 4 }, { items: ['burger', 'wrap'], w: 1 }],
-          stars: [6, 8, 10], seed: 2201 },
+          stars: [4, 7, 9], seed: 2201 },
         // 第 2 关：加入薯条
-        { duration: 110, count: 14, gap: [6.6, 8.0], patience: [35, 43],
+        { duration: 60, count: 15, gap: [4.8, 5.8], patience: [36, 42],
           orders: [{ items: ['burger'], w: 3 }, { items: ['wrap'], w: 3 }, { items: ['fries'], w: 3 },
             { items: ['burger', 'fries'], w: 2 }, { items: ['wrap', 'fries'], w: 2 }],
-          stars: [8, 10, 12], seed: 2202 },
+          stars: [5, 9, 11], seed: 2202 },
         // 第 3 关：开放生菜
-        { duration: 115, count: 16, gap: [6.0, 7.4], patience: [30, 38],
+        { duration: 60, count: 18, gap: [4.0, 4.9], patience: [34, 40],
           orders: [{ items: ['burger'], w: 2 }, { items: ['wrap'], w: 2 }, { items: ['fries'], w: 2 },
             { items: ['burgerLettuce'], w: 3 }, { items: ['wrapLettuce'], w: 3 },
             { items: ['burgerLettuce', 'fries'], w: 2 }, { items: ['wrap', 'fries'], w: 1 }],
-          stars: [10, 12, 15], seed: 2203 },
+          stars: [6, 10, 12], seed: 2203 },
         // 第 4 关：开放西红柿
-        { duration: 120, count: 18, gap: [5.5, 6.8], patience: [27, 35],
+        { duration: 60, count: 19, gap: [3.9, 4.7], patience: [33, 39],
           orders: [{ items: ['burgerLettuce'], w: 2 }, { items: ['burgerTomato'], w: 3 },
             { items: ['wrapLettuce'], w: 2 }, { items: ['wrapTomato'], w: 3 },
             { items: ['burger'], w: 1 }, { items: ['wrap'], w: 1 }, { items: ['fries'], w: 2 },
             { items: ['burgerTomato', 'fries'], w: 2 }, { items: ['wrapLettuce', 'fries'], w: 2 }],
-          stars: [11, 14, 17], seed: 2204 },
+          stars: [6, 10, 13], seed: 2204 },
         // 第 5 关：开放奶酪（三种配菜全齐）
-        { duration: 125, count: 20, gap: [5.0, 6.2], patience: [24, 32],
+        { duration: 60, count: 20, gap: [3.8, 4.6], patience: [32, 38],
           orders: [{ items: ['burgerLettuceTomato'], w: 2 }, { items: ['burgerLettuceCheese'], w: 3 },
             { items: ['burgerTomatoCheese'], w: 3 }, { items: ['wrapLettuceTomato'], w: 2 },
             { items: ['wrapLettuceCheese'], w: 3 }, { items: ['wrapTomatoCheese'], w: 3 },
             { items: ['burgerCheese'], w: 1 }, { items: ['wrapCheese'], w: 1 }, { items: ['fries'], w: 2 },
             { items: ['burgerLettuceCheese', 'fries'], w: 2 }],
-          stars: [12, 15, 18], seed: 2205 },
+          stars: [6, 10, 12], seed: 2205 },
         // 第 6 关：全料 + 可乐开放，全部搭配登场
-        burgerFullDay({ duration: 135, count: 22, gap: [4.6, 5.8], patience: [21, 29],
-          stars: [13, 16, 19], seed: 2206, comboW: 2,
+        burgerFullDay({ duration: 60, count: 21, gap: [3.7, 4.4], patience: [31, 37],
+          stars: [8, 13, 16], seed: 2206, comboW: 2,
           combos: [['burger', 'fries'], ['wrap', 'cola'], ['fries', 'cola'], ['burgerAll', 'fries']] }),
         // 第 7 关：两件套餐变多，客流加快
-        burgerFullDay({ duration: 140, count: 24, gap: [4.3, 5.5], patience: [20, 28],
-          stars: [14, 17, 20], seed: 2207, comboW: 2,
+        burgerFullDay({ duration: 60, count: 22, gap: [3.6, 4.3], patience: [30, 36],
+          stars: [8, 14, 17], seed: 2207, comboW: 2,
           combos: [['burger', 'fries'], ['wrap', 'cola'], ['fries', 'cola'], ['burgerAll', 'fries'],
             ['burgerAll', 'fries', 'cola'], ['wrapAll', 'cola'], ['burgerCheese', 'fries']] }),
         // 第 8 关：三件套餐上线
-        burgerFullDay({ duration: 145, count: 26, gap: [4.0, 5.2], patience: [18, 26],
-          stars: [15, 19, 22], seed: 2208, comboW: 2,
+        burgerFullDay({ duration: 60, count: 23, gap: [3.5, 4.2], patience: [29, 35],
+          stars: [9, 15, 18], seed: 2208, comboW: 2,
           combos: [['burgerAll', 'fries', 'cola'], ['wrapAll', 'fries', 'cola'],
             ['burgerTomatoCheese', 'cola'], ['wrapLettuceTomato', 'fries'],
             ['burger', 'fries', 'cola'], ['wrap', 'fries', 'cola'], ['fries', 'cola']] }),
         // 第 9 关：全料与三件套餐高频，耐心更短
-        burgerFullDay({ duration: 150, count: 28, gap: [3.7, 4.8], patience: [16, 23],
-          stars: [16, 20, 24], seed: 2209, comboW: 3,
+        burgerFullDay({ duration: 60, count: 24, gap: [3.4, 4.1], patience: [28, 34],
+          stars: [10, 16, 19], seed: 2209, comboW: 3,
           combos: [['burgerAll', 'fries', 'cola'], ['wrapAll', 'fries', 'cola'],
             ['burgerLettuceTomato', 'fries'], ['wrapTomatoCheese', 'cola'],
             ['burger', 'fries', 'cola'], ['wrap', 'fries', 'cola']] }),
         // 第 10 关：终极冲刺，全搭配随机组合
-        burgerFullDay({ duration: 155, count: 30, gap: [3.4, 4.4], patience: [14, 21],
-          stars: [18, 22, 26], seed: 2210, comboW: 3,
+        burgerFullDay({ duration: 60, count: 25, gap: [3.2, 4.0], patience: [27, 33],
+          stars: [11, 17, 21], seed: 2210, comboW: 3,
           combos: [['burgerAll', 'fries', 'cola'], ['wrapAll', 'fries', 'cola'],
             ['burgerAll', 'fries'], ['wrapAll', 'cola'], ['burgerAll', 'cola'],
             ['burger', 'fries', 'cola'], ['wrap', 'fries', 'cola'], ['fries', 'cola']] })
@@ -1955,54 +1955,55 @@
       ],
       days: [
         // 第 1 天：只做草莓刨冰，不加草莓
-        { duration: 100, count: 7, gap: [9.5, 11.5], patience: [55, 65], menu: ['shavedIce'], weights: { shavedIce: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 6, 7], seed: 3201 },
+        { duration: 60, count: 12, gap: [6.4, 7.4], patience: [48, 56], menu: ['shavedIce'], weights: { shavedIce: 1 }, maxItems: 1, two: 0, three: 0, stars: [3, 5, 7], seed: 3201 },
         // 第 2 天：只做蜜瓜苏打，不加草莓
-        { duration: 110, count: 8, gap: [9.0, 11.0], patience: [50, 60], menu: ['melonSoda'], weights: { melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [5, 7, 8], seed: 3202 },
+        { duration: 60, count: 13, gap: [6.0, 7.0], patience: [47, 55], menu: ['melonSoda'], weights: { melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 6, 8], seed: 3202 },
         // 第 3 天：随机制作草莓刨冰或蜜瓜苏打（都不加草莓）
-        { duration: 110, count: 9, gap: [9.0, 10.5], patience: [48, 58], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [5, 7, 9], seed: 3203 },
+        { duration: 60, count: 14, gap: [5.6, 6.6], patience: [46, 54], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 1, two: 0, three: 0, stars: [4, 7, 9], seed: 3203 },
         // 第 4 天：加入红草莓，客人可能要求加红草莓
-        { duration: 120, count: 11, gap: [8.0, 9.5], patience: [42, 52], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.2, three: 0, berry: { none: 0.45, berryRed: 0.55 }, stars: [6, 8, 10], seed: 3204 },
+        { duration: 60, count: 16, gap: [4.9, 5.9], patience: [43, 51], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.2, three: 0, berry: { none: 0.45, berryRed: 0.55 }, stars: [5, 8, 11], seed: 3204 },
         // 第 5 天：加入樱桃（红草莓/樱桃二选一）
-        { duration: 125, count: 13, gap: [7.2, 8.8], patience: [38, 48], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.3, three: 0, berry: { none: 0.3, berryRed: 0.35, cherry: 0.35 }, stars: [7, 9, 11], seed: 3205 },
+        { duration: 60, count: 17, gap: [4.8, 5.8], patience: [42, 50], menu: ['shavedIce', 'melonSoda'], weights: { shavedIce: 1, melonSoda: 1 }, maxItems: 2, two: 0.3, three: 0, berry: { none: 0.3, berryRed: 0.35, cherry: 0.35 }, stars: [5, 9, 11], seed: 3205 },
         // 第 6 天：新增草莓苏打 / 蜜瓜刨冰（果酱混用）
-        { duration: 130, count: 14, gap: [6.8, 8.2], patience: [36, 44], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.35, three: 0, berry: { none: 0.35, berryRed: 0.33, cherry: 0.32 }, stars: [8, 10, 12], seed: 3206 },
+        { duration: 60, count: 18, gap: [4.7, 5.7], patience: [41, 49], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.35, three: 0, berry: { none: 0.35, berryRed: 0.33, cherry: 0.32 }, stars: [5, 9, 11], seed: 3206 },
         // 第 7 天：四种全开，客流增加，草莓需求更高
-        { duration: 135, count: 15, gap: [6.4, 7.8], patience: [34, 42], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.4, three: 0, berry: { none: 0.25, berryRed: 0.4, cherry: 0.35 }, stars: [8, 10, 12], seed: 3207 },
+        { duration: 60, count: 19, gap: [4.6, 5.6], patience: [40, 48], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.4, three: 0, berry: { none: 0.25, berryRed: 0.4, cherry: 0.35 }, stars: [6, 9, 11], seed: 3207 },
         // 第 8 天：双杯组合变多
-        { duration: 140, count: 15, gap: [6.0, 7.2], patience: [32, 40], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.5, three: 0, berry: { none: 0.2, berryRed: 0.42, cherry: 0.38 }, stars: [9, 11, 13], seed: 3208 },
+        { duration: 60, count: 20, gap: [4.5, 5.5], patience: [39, 47], menu: ['shavedIce', 'melonShavedIce', 'strawberrySoda', 'melonSoda'], weights: { shavedIce: 1, melonShavedIce: 1, strawberrySoda: 1, melonSoda: 1 }, maxItems: 2, two: 0.5, three: 0, berry: { none: 0.2, berryRed: 0.42, cherry: 0.38 }, stars: [6, 10, 12], seed: 3208 },
         // 第 9 天：固定组合（如樱桃刨冰 + 红草莓蜜瓜苏打），双杯为主
-        { duration: 150, count: 15, gap: [6.0, 7.2], patience: [32, 40],
+        { duration: 60, count: 20, gap: [4.4, 5.4], patience: [38, 46],
           orders: [
-            { items: ['shavedIce|cherry', 'melonSoda|berryRed'], w: 3 },
-            { items: ['melonShavedIce|berryRed', 'strawberrySoda|cherry'], w: 3 },
-            { items: ['shavedIce|berryRed', 'melonSoda'], w: 2 },
+            { items: ['shavedIce|cherry', 'melonSoda'], w: 2 },
+            { items: ['melonShavedIce|berryRed', 'strawberrySoda'], w: 2 },
+            { items: ['shavedIce', 'melonSoda|cherry'], w: 2 },
             { items: ['melonSoda|cherry'], w: 2 },
             { items: ['strawberrySoda|berryRed'], w: 2 },
-            { items: ['melonShavedIce'], w: 1 },
-            { items: ['shavedIce'], w: 1 }
-          ], stars: [9, 11, 13], seed: 3209 },
+            { items: ['melonShavedIce'], w: 2 },
+            { items: ['shavedIce'], w: 2 }
+          ], stars: [6, 10, 12], seed: 3209 },
         // 第 10 天：高峰，双杯不同草莓 + 更高客流
-        { duration: 155, count: 15, gap: [5.8, 6.8], patience: [32, 40],
+        { duration: 60, count: 22, gap: [4.3, 5.3], patience: [37, 45],
           orders: [
-            { items: ['shavedIce|cherry', 'melonSoda|berryRed'], w: 3 },
-            { items: ['strawberrySoda|berryRed', 'melonShavedIce|cherry'], w: 2 },
+            { items: ['shavedIce|cherry', 'melonSoda'], w: 3 },
+            { items: ['strawberrySoda', 'melonShavedIce|cherry'], w: 2 },
             { items: ['shavedIce|berryRed', 'strawberrySoda'], w: 2 },
             { items: ['melonSoda|cherry', 'melonShavedIce'], w: 2 },
-            { items: ['shavedIce|cherry', 'strawberrySoda|berryRed'], w: 2 },
+            { items: ['shavedIce|cherry', 'strawberrySoda'], w: 2 },
             { items: ['melonShavedIce|cherry'], w: 2 },
             { items: ['melonSoda|berryRed'], w: 2 }
-          ], stars: [8, 10, 12], seed: 3210 }
+          ], stars: [6, 10, 11], seed: 3210 }
       ]
     }
   ];
 
-  var NAMES = ['上班族', '高中生', '晨跑大爷', '快递小哥', '隔壁阿姨', '程序员', '小学生', '环卫工', '夜班护士', '出租车司机', '买菜大姐', '实习记者'];
+var NAMES = ['上班族', '高中生', '晨跑大爷', '快递小哥', '隔壁阿姨', '程序员', '小学生', '环卫工', '夜班护士', '出租车司机', '买菜大姐', '实习记者'];
 
   var SKINS = ['#F8DCC0', '#F1C9A5', '#E3B085', '#CE9367', '#F5D2B4'];
   var HAIRS = ['#2E2320', '#4A2F22', '#6B4226', '#211917', '#8C5A3C', '#C9A227', '#5B5B66'];
   var SHIRTS = ['#E76F51', '#2A9D8F', '#457B9D', '#E9C46A', '#F4A261', '#8AB17D', '#B5838D', '#6D6875', '#FFB4A2', '#84A59D'];
 
   BZ.DATA = {
+    roundSeconds: 60,
     themes: THEMES,
     components: COMPONENTS,
     products: PRODUCTS,
@@ -2170,6 +2171,8 @@
     }
   };
 })(window.BZ = window.BZ || {});
+
+;
 
 ;try{(window.__bzBoot=window.__bzBoot||{}).scripts=((window.__bzBoot.scripts)||0)+1;}catch(e){}
 </script>
@@ -9724,7 +9727,7 @@
       dayIndex: dayIndex,
       cfg: cfg,
       time: 0,
-      duration: cfg.duration,
+      duration: D.roundSeconds || 60,
       closing: false,
       over: false,
       seats: [],
@@ -9734,6 +9737,7 @@
       cd: {},
       coins: 0,
       served: 0,
+      itemsServed: 0,
       missed: 0,
       ruined: 0,
       guests: 0,
@@ -9826,6 +9830,8 @@
     st.specialCard = null;
     st.specialSlot = -1;
     st.specialCount = 0;
+    st.specialDeck = [];
+    st.specialCursor = 0;
     var roster = st.roster || [];
     var plan = st.plan || [];
     if (!roster.length || !plan.length) return;
@@ -9834,15 +9840,46 @@
     var target = Math.round(plan.length * p);
     if (target <= 0) return;
     var n = Math.min(target, roster.length);
-    var cards = shuffle(roster.slice());
+    st.specialDeck = shuffle(roster.slice());
     var slots = [];
     for (var s = 0; s < plan.length; s++) slots.push(s);
     shuffle(slots);
     for (var i = 0; i < n; i++) {
-      st.specialBySlot[slots[i]] = cards[i];
-      if (i === 0) { st.specialSlot = slots[i]; st.specialCard = cards[i]; }
+      st.specialBySlot[slots[i]] = st.specialDeck[i];
+      if (i === 0) { st.specialSlot = slots[i]; st.specialCard = st.specialDeck[i]; }
     }
+    st.specialCursor = n;
     st.specialCount = n;
+  }
+
+  // 限时模式下补排的新客人：从剩余卡池按概率安排特殊客户，保证整场不重复
+  function maybeSpecial(st, idx) {
+    var deck = st.specialDeck;
+    if (!deck || st.specialCursor >= deck.length) return;
+    var c = st.cardCfg || {};
+    var p = c.specialChance == null ? 0.5 : c.specialChance;
+    if (!st.rng.chance(p)) return;
+    var card = deck[st.specialCursor++];
+    st.specialBySlot[idx] = card;
+    if (st.specialSlot < 0) { st.specialSlot = idx; st.specialCard = card; }
+    st.specialCount++;
+  }
+
+  // 60 秒内持续来客，不受初始排期条数限制：能做多少是多少
+  function refillPlan(st) {
+    var cfg = st.cfg;
+    var gap = cfg.gap || [5, 7];
+    var pat = cfg.patience || [24, 34];
+    var t = st.plan.length ? st.plan[st.plan.length - 1].t : st.time;
+    while (st.plan.length - st.nextSpawn < 8) {
+      t += st.rng.range(gap[0], gap[1]);
+      st.plan.push({
+        t: t,
+        order: makeOrder(cfg, st.rng),
+        patience: st.rng.range(pat[0], pat[1])
+      });
+      maybeSpecial(st, st.plan.length - 1);
+    }
   }
 
   function freeSeat(st) {
@@ -9944,6 +9981,7 @@
     }
     for (var cdId in st.cd) if (st.cd[cdId] > 0) st.cd[cdId] = Math.max(0, st.cd[cdId] - dt);
 
+    if (st.time < st.duration && st.plan.length - st.nextSpawn < 6) refillPlan(st);
     while (st.nextSpawn < st.plan.length && st.time >= st.plan[st.nextSpawn].t) {
       if (freeSeat(st) < 0) break;
       if (!spawn(st, st.nextSpawn)) break;
@@ -9995,14 +10033,11 @@
       }
     }
 
+    // 限时一分钟：倒计时归零立刻强制收摊，不再等待在店客人，直接结算当前成绩
     if (!st.closing && st.time >= st.duration) {
       st.closing = true;
+      st.over = true;
       st.events.push({ type: 'closing' });
-    }
-    if (st.closing) {
-      var alive = 0;
-      for (var m = 0; m < st.seats.length; m++) if (st.seats[m].cust) alive++;
-      if (alive === 0 || st.time > st.duration + 20) st.over = true;
     }
   }
 
@@ -10037,6 +10072,7 @@
     }
     st.comboT = win;
     st.served++;
+    st.itemsServed += c.order.length;
     c.mood = 'happy';
     c.leaving = true;
     c.leaveT = 0;
@@ -10813,9 +10849,13 @@
 
   function summary(st) {
     var th = st.cfg.stars;
-    var stars = st.served >= th[2] ? 3 : st.served >= th[1] ? 2 : st.served >= th[0] ? 1 : 0;
+    var done = st.itemsServed;
+    var stars = done >= th[2] ? 3 : done >= th[1] ? 2 : done >= th[0] ? 1 : 0;
+    // 限时结算：按达标星级追加冲刺奖励，与经营收入一起发放
+    var bonus = [0, 15, 40, 80][stars] || 0;
     return {
-      coins: st.coins, served: st.served, missed: st.missed, ruined: st.ruined,
+      coins: st.coins + bonus, bonus: bonus, served: st.served, itemsServed: done,
+      missed: st.missed, ruined: st.ruined,
       guests: st.guests, comboMax: st.comboMax, tips: st.tips, stars: stars
     };
   }
@@ -13772,8 +13812,8 @@
     }
     D.fillCircle(ctx, ibx + 26, iby + ibh / 2, 16, '#5EAEE0');
     D.circle(ctx, ibx + 26, iby + ibh / 2, 16); ctx.strokeStyle = '#2E7EAD'; ctx.lineWidth = 2.4; ctx.stroke();
-    D.text(ctx, '' + shop.days[nd].count, ibx + 26, iby + ibh / 2 + 1, { size: 16, color: '#FFFFFF' });
-    D.text(ctx, '位客人 · 目标 ' + shop.days[nd].stars[2] + ' 星', ibx + 50, iby + ibh / 2 + 1, { size: 14, align: 'left', color: '#7A5533' });
+    D.text(ctx, '' + (DATA.roundSeconds || 60), ibx + 26, iby + ibh / 2 + 1, { size: 15, color: '#FFFFFF' });
+    D.text(ctx, '秒限时 · 三星 ' + shop.days[nd].stars[2] + ' 份', ibx + 50, iby + ibh / 2 + 1, { size: 14, align: 'left', color: '#7A5533' });
     if (ui['ui-hourglass']) ctx.drawImage(ui['ui-hourglass'], ibx + ibw - 38, iby + 9, 32, 32);
     else hourglass(ctx, ibx + ibw - 22, iby + ibh / 2, 0.65);
 
@@ -14530,7 +14570,7 @@
           this.say(st.seats[e.seat].cust, 'angry', st.seats[e.seat].cust.talk.text, 2);
         }
       } else if (e.type === 'closing') {
-        this.showToast('最后几位客人啦');
+        this.showToast('时间到！正在结算这一分钟的成绩');
       }
     }
   };
@@ -16616,11 +16656,13 @@
 
     D.fillRR(ctx, 652, 12, 170, 46, 23, 'rgba(255,253,246,0.92)');
     D.strokeRR(ctx, 652, 12, 170, 46, 23, OUT, 3);
-    D.text(ctx, '已出餐 ' + st.served, 737, 36, { size: 18, color: '#5A4433' });
+    D.text(ctx, '完成 ' + st.itemsServed + ' 份', 737, 36, { size: 18, color: '#5A4433' });
 
-    D.fillRR(ctx, 834, 15, 92, 40, 20, 'rgba(255,253,246,0.92)');
+    var left = Math.max(0, st.duration - st.time);
+    var urgent = left <= 10 && !st.closing;
+    D.fillRR(ctx, 834, 15, 92, 40, 20, st.closing ? '#F5C77E' : (urgent ? '#F26B6B' : 'rgba(255,253,246,0.92)'));
     D.strokeRR(ctx, 834, 15, 92, 40, 20, OUT, 2.8);
-    D.text(ctx, st.closing ? '收摊中' : BZ.fmtTime(st.duration - st.time), 880, 36, { size: 18, color: '#5A4433' });
+    D.text(ctx, st.closing ? '时间到' : BZ.fmtTime(left), 880, 36, { size: 18, color: (urgent || st.closing) ? '#FFF9EC' : '#5A4433' });
 
     UI.iconButton(ctx, 1212, 10, 52, 'pause', {});
     this.hit(1212, 10, 52, 52, function () {
@@ -16682,6 +16724,7 @@
     ctx.fillRect(0, 0, BZ.W, BZ.H);
     D.panel(ctx, 240, 96, 800, 510, { r: 26 });
     D.text(ctx, this.tutorialTitle || '开张前，记住这五句', 640, 150, { size: 28, color: '#4B3527' });
+    D.text(ctx, '每关限时 60 秒 · 倒计时结束自动结算，完成越多星级与奖励越高', 640, 182, { size: 15, color: '#9A8168' });
     var lines = this.tutorialLines || DATA.tutorial;
     for (var i = 0; i < lines.length; i++) {
       D.fillCircle(ctx, 300, 208 + i * 62, 17, '#FFE7A8');
@@ -16743,12 +16786,12 @@
     var stars = sum.stars;
     var title = stars >= 3 ? '完美的一天！' : stars >= 2 ? '不错的一天' : stars >= 1 ? '开张成功' : '有点手忙脚乱…';
     D.text(ctx, title, 640, 148, { size: 32, color: '#4B3527' });
-    D.text(ctx, this.shop.name + ' · 第' + (this.dayIndex + 1) + '天', 640, 186, { size: 17, color: '#9A8168' });
+    D.text(ctx, this.shop.name + ' · 第' + (this.dayIndex + 1) + '天 · 60秒完成 ' + sum.served + ' 位客人', 640, 186, { size: 16, color: '#9A8168' });
 
     UI.stars(ctx, 640, 254, stars, 3, 34, t);
 
     var rows = [
-      ['服务客人', sum.served + ' / ' + sum.guests],
+      ['完成份数', sum.itemsServed + ' 份'],
       ['做糊的份数', sum.ruined + ' 份'],
       ['最高连击', 'x' + sum.comboMax],
       ['跑单客人', sum.missed + ' 位']
@@ -16761,7 +16804,7 @@
 
     D.fillRR(ctx, 320, 480, 640, 58, 16, '#FFF3D2');
     D.coin(ctx, 356, 509, 17);
-    D.text(ctx, '今日收入', 382, 509, { size: 20, align: 'left', color: '#8A6A2E' });
+    D.text(ctx, '今日收入' + (sum.bonus ? '（含限时奖 ¥' + sum.bonus + '）' : ''), 382, 509, { size: 18, align: 'left', color: '#8A6A2E' });
     D.text(ctx, '+ ¥' + sum.coins, 936, 509, { size: 28, align: 'right', color: '#B5432A' });
 
     var hasNext = this.dayIndex + 1 < this.shop.days.length;
